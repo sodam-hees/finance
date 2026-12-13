@@ -1,0 +1,14 @@
+# 편집기 개인 설정
+.vscode/
+.idea/
+
+# OS 파일
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# 기타
+node_modules/
+*.log
+*.bak
+*.zip
