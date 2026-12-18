@@ -3,18 +3,66 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>주담대 vs 이주비 비교 계산기 | 소담히스</title>
-<meta name="claude:search" content="리모델링·재건축·재개발 이주 때 기존 주택담보대출을 그대로 유지할지, 이주비 대출로 갈아탈지 비교하는 계산기. 중도상환수수료, 이주 기간, 이주비 금리와 이자 방식(매월·후불·무이자), 매달 추가 상환을 넣으면 이주 기간 동안의 총 비용과 손익분기 금리를 보여준다. 누적 비용·매달 내는 돈·갚아야 할 돈 그래프와 개월별 비교표, 상세 일정 포함.">
+<title>주담대 전환 비교 | 소담히스</title>
+<meta name="claude:search" content="리모델링 아파트를 산 뒤 기존 주택담보대출을 그대로 둘지, 이주 기간 동안 이주비 대출로 갈아탈지 비용을 비교하는 계산기. 기존 대출 정보와 이주비 조건을 넣으면 누적 비용, 매달 내는 돈, 남은 원금을 그래프와 표로 비교하고 손익분기 이주비 금리를 보여준다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="../common/css/app.css">
+<style>
+/* ===== 이 계산기 전용 (실제 개발 때 app.css '7-2. 이주비' 섹션으로) ===== */
+.reloc-page { --keep: light-dark(#2a3160, #a5b4fc); --keep-soft: light-dark(#e8eaf6, #1e2447); --switch: var(--orange); --switch-soft: var(--theme-soft); --diff: var(--purple) }
+.reloc-page .legend .k-keep { color: var(--keep) } .reloc-page .legend .k-sw { color: var(--switch) }
+.reloc-page .legend .k-diff { color: var(--diff) }
+.reloc-page .chart .l-keep { stroke: var(--keep); stroke-width: 2.5; fill: none; stroke-linejoin: round }
+.reloc-page .chart .l-sw { stroke: var(--switch); stroke-width: 2.5; fill: none; stroke-linejoin: round }
+.reloc-page .chart .gap-diff { fill: var(--diff); opacity: .2 }
+.reloc-page .chart .dot-keep { fill: var(--keep); stroke: var(--surface); stroke-width: 2 }
+.reloc-page .chart .dot-sw { fill: var(--switch); stroke: var(--surface); stroke-width: 2 }
+.reloc-page .chart .end-keep { fill: var(--keep) } .reloc-page .chart .end-sw { fill: var(--switch) }
+.reloc-page table.cmp thead th.keep { color: var(--keep) } .reloc-page table.cmp thead th.sw { color: var(--switch) }
+.reloc-page table.cmp td.diff.c-keep { color: var(--keep) } .reloc-page table.cmp td.diff.c-sw { color: var(--switch) }
+.reloc-page .finding b.c-keep { color: var(--keep) } .reloc-page .finding b.c-sw { color: var(--switch) } .reloc-page .finding b.c-diff { color: var(--diff) }
+.reloc-page .method-tabs button[data-method=keep][aria-pressed=true] { background: var(--keep); color: light-dark(#fff, #14161c) }
+.reloc-page .method-tabs button[data-method=sw][aria-pressed=true] { background: var(--switch); color: light-dark(#fff, #14161c) }
+/* 두 번째 입력 바: 이주비 조건 (공통 바와 같은 톤) */
+.mv-panel #mv-form { grid-column: 1 / -1; grid-row: 2; display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px }
+.mv-panel #mv-form .input-scroll { flex: 1 1 0 }
+.reloc-page #common-form-host .form-action { display: none }
+.calc-bar { display: grid; gap: 8px }
+.calc-bar[hidden] { display: none !important }
+.mv-panel .input-scroll { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+.mv-panel .input-card.wide { grid-column: span 2 }
+@media (max-width: 600px) { .mv-panel .input-card.wide { grid-column: auto } }
+.mv-panel .stepper input { font-size: 22px }
+.date-btn { margin-top: 2px }
+.pre-card { grid-column: 1 / -1 }
+.pre-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 16px; margin-top: 4px }
+.pre-grid .mini { display: block; font-size: 12.5px; color: var(--ink-3); font-weight: 600 }
+.pre-grid .amount-field input, .pre-grid .stepper input { font-size: 20px }
+@media (max-width: 600px) { .pre-grid { grid-template-columns: minmax(0, 1fr) } }
+.mode-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 6px }
+.mode-seg button { height: 34px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface); font-size: 13.5px; font-weight: 700; color: var(--ink-2) }
+.mode-seg button[aria-pressed=true] { background: var(--theme); border-color: var(--theme); color: light-dark(#fff, #14161c) }
+.mv-panel .stepper span { white-space: nowrap; flex: none }
+.field-note { font-size: 12.5px; color: var(--ink-3); margin-top: 2px; line-height: 1.35 }
+.mv-panel[data-open=false] #mv-form { display: none }
+.mv-panel #mv-summary { display: none }
+.mv-panel[data-open=false] #mv-summary { display: flex }
+.reloc-page #mv-summary { grid-column: 2; grid-row: 1; justify-self: start; padding: 8px 14px; border-radius: 999px; cursor: pointer; background: var(--surface); border: 1px solid var(--panel-line); font-size: 15px; font-weight: 700; align-items: center; gap: 4px 14px; flex-wrap: wrap }
+.reloc-page #mv-summary::after { content: "수정"; font-size: 13px; font-weight: 800; color: var(--theme) }
+.be-row th, .be-row td { background: var(--surface-2) }
+.be-row td { white-space: normal !important; text-align: left !important; font-weight: 600 !important; color: var(--ink-2) }
+.be-row td b { color: var(--ink) }
+@media (max-width: 1100px) { .mv-panel .input-scroll { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
+@media (max-width: 900px) { .reloc-page #mv-summary { grid-column: 1 / -1; grid-row: 2; margin-top: 10px } .mv-panel #mv-form { grid-row: 3; flex-direction: column } }
+@media (max-width: 600px) { .mv-panel .input-scroll { grid-template-columns: minmax(0, 1fr) } .be-row { display: block !important } .be-row th, .be-row td { display: block; white-space: normal !important; text-align: left !important } }
+</style>
 </head>
-<body class="loan-page reloc-page theme-orange">
-<!-- ===== 1. 상단 ===== -->
+<body class="loan-page reloc-page uses-fee theme-orange">
 <header class="hero">
   <div class="hero-inner">
     <div>
-      <h1>주담대 vs 이주비 비교</h1>
-      <p>지금 갚고 있는 주담대를 유지할지, 이주비로 갈아탈지 이주 기간 동안 드는 비용으로 비교해요.</p>
+      <h1>주담대 전환 비교</h1>
+      <p>지금 주담대를 그대로 둘지, 이주비로 갈아탈지 비용을 비교해요.</p>
     </div>
     <a class="home-link" href="../index.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7M5 9v12h14V9M10 21v-7h4v7"/></svg>메인으로</a>
   </div>
@@ -22,24 +70,78 @@
 
 <main class="page">
   <div class="workspace" data-view="input">
-    <!-- ===== 2. 입력: 공통 대출 정보(=지금 갚고 있는 주담대) + 이주비 정보(relocation.js가 추가) ===== -->
+    <!-- 1. 공통 대출 정보 = 지금 갖고 있는 주담대 -->
     <div class="form-host" id="common-form-host"></div>
 
-    <!-- ===== 3. 분석 ===== -->
-    <section class="analysis" id="analysis-panel" aria-label="이주비 비교 분석">
-      <div class="card empty" id="empty"><strong>대출 정보를 입력해 주세요</strong>지금 갚고 있는 주담대와 이주비 조건을 넣고 계산하기를 누르면 바로 비교해 드려요.</div>
+    <!-- 2. 이주비 조건 (이 계산기 전용) -->
+    <section class="input-panel panel mv-panel" data-open="true" aria-labelledby="mv-heading">
+      <header class="panel-head">
+        <div><h2 id="mv-heading">이주비 조건</h2><p class="sharehint">이 계산기에만 적용돼요</p></div>
+        <button class="reset" id="mv-reset" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 1 3 6.7M3 5v7h7"/></svg> 초기화</button>
+        <button class="head-toggle" id="mv-toggle" type="button" aria-label="이주비 조건 접기·펼치기" aria-controls="mv-form" aria-expanded="true"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg></button>
+      </header>
+      <div id="mv-summary" title="눌러서 이주비 조건 수정"></div>
+      <form id="mv-form" novalidate>
+        <div class="input-scroll">
+          <section class="input-card">
+            <div class="field-heading"><label for="mv-amount">이주비 금액</label><div class="quick-buttons">
+              <button type="button" data-mv-amt="100000000">+1억</button><button type="button" data-mv-amt="10000000">+1천만</button><button type="button" data-mv-amt="1000000">+1백만</button></div></div>
+            <div class="amount-field"><input id="mv-amount" inputmode="numeric" autocomplete="off" value="0"><span>원</span></div>
+            <p class="field-note" id="mv-amount-note"></p>
+          </section>
+          <section class="input-card">
+            <label for="mv-date">갈아타는 날 <small>(이주비 받는 날)</small></label>
+            <input id="mv-date" type="hidden">
+            <p class="field-note">이날 남은 주담대를 이주비로 갚아요</p>
+          </section>
+          <section class="input-card">
+            <label for="mv-end">입주 예정 <small>(공사 종료)</small></label>
+            <input id="mv-end" type="hidden">
+            <p class="field-note" id="mv-months-note"></p>
+          </section>
+          <section class="input-card">
+            <div class="field-heading"><label for="mv-rate">이주비 금리</label><div class="quick-buttons">
+              <button type="button" data-mv-add="rate" data-step="1">+1.0</button><button type="button" data-mv-add="rate" data-step="0.1">+0.1</button><button type="button" data-mv-add="rate" data-step="0.01">+0.01</button></div></div>
+            <div class="stepper"><div><input id="mv-rate" inputmode="decimal" value="0.00"><span>%</span></div></div>
+          </section>
+          <section class="input-card wide">
+            <label>이주비 이자 내는 방식</label>
+            <div class="mode-seg" role="group" aria-label="이주비 이자 방식" id="mv-mode">
+              <button type="button" data-mode="monthly" aria-pressed="true">매월</button>
+              <button type="button" data-mode="deferred" aria-pressed="false">후불</button>
+              <button type="button" data-mode="free" aria-pressed="false">무이자</button>
+            </div>
+          </section>
+          <section class="input-card pre-card">
+            <label>이주비 중간 상환 <small>(선택)</small></label>
+            <div class="pre-grid">
+              <div><span class="mini">갚는 달</span><input id="pre-month" type="hidden"></div>
+              <div><span class="mini">금액</span><div class="amount-field"><input id="pre-amount" inputmode="numeric" autocomplete="off" value="0"><span>원</span></div></div>
+              <div><span class="mini">이주비 중도상환수수료율</span><div class="stepper"><div><input id="pre-fee" inputmode="decimal" value="0.00"><span>%</span></div></div></div>
+            </div>
+            <p class="field-note" id="pre-note">이주 기간 중간에 이주비 일부를 갚을 때만 넣어요. 수수료는 이주비 받은 날부터 3년간 매일 줄어든다고 봐요</p>
+          </section>
+        </div>
+      </form>
+    </section>
 
-      <div class="stale" id="stale" hidden><span>입력값이 바뀌었어요. 다시 계산해 주세요.</span><button type="button" id="recalc">다시 계산</button></div>
+    <!-- 계산하기는 페이지에 하나: 두 입력 바 아래 (둘 다 접혀 있으면 숨김) -->
+    <div class="calc-bar" id="calc-bar">
+      <p class="error" id="mv-error" role="alert" hidden></p>
+      <button class="primary" id="calc-all" type="button">계산하기</button>
+    </div>
 
+    <!-- 3. 분석 -->
+    <section class="analysis" id="analysis-panel" aria-label="비교 결과">
+      <div class="card empty" id="empty"><strong>대출 정보와 이주비 조건을 입력해 주세요</strong>지금 주담대와 이주비 조건을 넣고 계산하기를 누르면 유지와 갈아타기를 비교해 드려요.</div>
       <div class="analysis" id="results" hidden>
-        <!-- 3-1. 그래프(왼쪽) + 개월별 비교표(오른쪽) + 슬라이더(아래 전체 폭) -->
         <section class="card compare-card" aria-labelledby="chart-title">
           <div class="chart-top">
             <h3 id="chart-title">그래프로 비교</h3>
             <div class="seg fold-hide" role="group" aria-label="그래프 종류" id="chart-tabs">
               <button type="button" data-chart="cost" aria-pressed="true">누적 비용</button>
               <button type="button" data-chart="pay" aria-pressed="false">매달 내는 돈</button>
-              <button type="button" data-chart="owed" aria-pressed="false">갚아야 할 돈</button>
+              <button type="button" data-chart="bal" aria-pressed="false">남은 원금</button>
             </div>
             <button type="button" class="head-toggle fold-toggle" aria-expanded="true" aria-label="그래프로 비교 접기·펼치기"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg></button>
           </div>
@@ -50,66 +152,47 @@
               <div class="chart-wrap" id="chart-area"></div>
             </div>
             <div class="compare-table">
-              <div class="period-head">
-                <span id="selected-date"></span>
-                <output for="repayment-slider" id="selected-period"></output>
-              </div>
+              <div class="period-head"><span id="selected-date"></span><output id="selected-period"></output></div>
               <table class="cmp">
-                <thead><tr><th scope="col">구분</th><th scope="col" class="eq">주담대 유지</th><th scope="col" class="pr"><span class="long">이주비로 </span>갈아타기</th><th scope="col" class="diff-h">차이<small>갈아타기 − 유지</small></th></tr></thead>
+                <thead><tr><th scope="col">구분</th><th scope="col" class="keep">주담대 유지</th><th scope="col" class="sw">이주비 갈아타기</th><th scope="col" class="diff-h">차이<small>갈아타기 − 유지</small></th></tr></thead>
                 <tbody id="hover-body"></tbody>
               </table>
             </div>
           </div>
           <div class="period-slider fold-hide">
-            <label for="repayment-slider">경과 기간</label>
+            <label for="repayment-slider">시점 선택</label>
             <div class="slider-track">
-              <input id="repayment-slider" type="range" min="0" max="36" step="1" value="36">
+              <input id="repayment-slider" type="range" min="0" max="36" step="1" value="0">
               <div class="slider-ends"><span id="slider-first"></span><span id="slider-last"></span></div>
             </div>
           </div>
         </section>
 
-        <!-- 3-2. 전체 요약 -->
-        <details class="card fold" open id="summary-section">
-          <summary><span>이주 기간 전체 요약<small id="summary-principal"></small></span></summary>
+        <details class="card fold" open>
+          <summary><span>이주 기간 전체 요약<small id="summary-sub"></small></span></summary>
           <div class="fold-body">
             <table class="cmp">
-              <thead><tr><th scope="col">구분</th><th scope="col" class="eq">주담대 유지</th><th scope="col" class="pr"><span class="long">이주비로 </span>갈아타기</th><th scope="col" class="diff-h">차이<small>갈아타기 − 유지</small></th></tr></thead>
+              <thead><tr><th scope="col">구분</th><th scope="col" class="keep">주담대 유지</th><th scope="col" class="sw">이주비 갈아타기</th><th scope="col" class="diff-h">차이<small>갈아타기 − 유지</small></th></tr></thead>
               <tbody id="summary-body"></tbody>
             </table>
-            <ul class="summary-notes" id="summary-notes"></ul>
           </div>
         </details>
 
-        <!-- 3-3. 이자 방식별 비교 (지금 입력한 추가 상환 그대로) -->
-        <details class="card fold" open id="mode-section">
-          <summary><span>이자 방식별 비교<small>이주비로 갈아탈 때</small></span></summary>
-          <div class="fold-body">
-            <table class="cmp modes">
-              <thead><tr><th scope="col">이자 방식</th><th scope="col">첫 달 내는 돈</th><th scope="col">이주 기간 비용</th><th scope="col">끝날 때 갚을 돈</th></tr></thead>
-              <tbody id="mode-body"></tbody>
-            </table>
-            <p class="cmp-note">비용 = 중도상환수수료 + 이자. 갚을 돈 = 남은 원금 + 아직 안 낸 이자.</p>
-          </div>
-        </details>
-
-        <!-- 3-4. 상세 일정 -->
         <details class="card fold detail-section" id="detail-section">
-          <summary>개월별 상세 일정</summary>
+          <summary>월별 상세 일정</summary>
           <div class="fold-body">
             <div class="detail-tools">
               <div class="seg method-tabs" role="group" aria-label="비교 대상" data-group="detail">
-                <button type="button" aria-pressed="true" data-method="equal">주담대 유지</button>
-                <button type="button" aria-pressed="false" data-method="principal">이주비로 갈아타기</button>
+                <button type="button" aria-pressed="true" data-method="keep">주담대 유지</button>
+                <button type="button" aria-pressed="false" data-method="sw">이주비 갈아타기</button>
               </div>
             </div>
-            <div class="detail-wrap" tabindex="0" aria-label="상세 일정 표, 좌우 스크롤 가능">
+            <div class="detail-wrap" tabindex="0" aria-label="월별 일정 표, 좌우 스크롤 가능">
               <table class="details">
-                <thead><tr><th>개월</th><th>시기</th><th>원금 상환</th><th>이자</th><th>수수료</th><th>내는 돈</th><th>남은 원금</th></tr></thead>
+                <thead><tr><th>회차</th><th>시기</th><th>원금</th><th>이자·수수료</th><th>내는 돈</th><th>남은 원금</th></tr></thead>
                 <tbody id="detail-body"></tbody>
               </table>
             </div>
-            <p class="cmp-note" id="detail-note"></p>
             <div class="pagination">
               <button type="button" id="prev" aria-label="이전 페이지">‹</button>
               <span id="page-no"></span>
@@ -118,27 +201,34 @@
           </div>
         </details>
 
-        <!-- 3-5. 유의사항 -->
         <details class="card fold notice muted">
           <summary>계산 기준 및 유의사항</summary>
           <div class="fold-body">
             <ul>
-              <li>기존 주담대는 고정금리·원리금균등 상환 기준</li>
-              <li>월 단위 계산. 갈아타는 날까지 납부일이 지난 회차는 모두 갚은 것으로 봄</li>
-              <li>비용은 중도상환수수료와 이자만 포함 (원금은 비용이 아님)</li>
-              <li>중도상환수수료 = 갚는 원금 × 수수료율 × 3년 중 남은 일수 ÷ 1,095일. 주담대는 대출 실행일, 이주비는 갈아타는 날부터. 은행별 면제 한도는 반영하지 않음</li>
-              <li>이주비는 주담대 남은 원금만큼 빌리는 것으로 계산. 추가로 빌리는 금액과 한도(LTV 등)는 반영하지 않음</li>
-              <li>추가 상환은 매달 말 이주비 원금을 갚는 것으로 계산 (주담대 유지 쪽은 추가 상환 없음)</li>
-              <li>후불: 이자를 매달 내지 않고 쌓았다가 이주 기간이 끝날 때 원금과 함께 갚음. 단리는 원금에만, 복리는 쌓인 이자에도 이자가 붙음</li>
-              <li>무이자: 조합(사업 주체)이 이자를 대신 내지만 사업비로 처리되어 나중에 분담금에 반영될 수 있음</li>
-              <li>이주 기간 이후의 비용, 인지세·근저당 설정·말소 비용 등은 포함하지 않음</li>
-              <li>리모델링·재건축·재개발 사업지마다 이주비 조건이 다르고, 이주비를 받으려면 기존 주담대를 먼저 갚아야 하는 곳도 있음. 조합과 은행에 꼭 확인</li>
-              <li>원 단위 반올림으로 합계 차이 발생 가능. 실제 약정과 다를 수 있음</li>
+              <li>기존 주담대는 고정금리·원리금균등, 갈아타는 날까지 낸 회차를 빼고 남은 원금을 계산해요</li>
+              <li>유지: 원래 월 상환액을 그대로 냄. 비용 = 이주 기간 동안 낸 이자</li>
+              <li>갈아타기: 이주비를 받으면 주담대는 전부 갚아야 해요(동시에 가질 수 없음). 비용 = 주담대 중도상환수수료 + 이주비 이자, 이주비 원금은 입주 때 한 번에</li>
+              <li>이주비가 남은 주담대보다 적으면 모자란 금액은 갈아타는 날 내 돈으로 갚는다고 봐요. 원금 상환이라 비용에는 넣지 않지만, 그 돈을 다른 데 쓸 수 없다는 점은 따로 생각해 주세요</li>
+              <li>이주비가 남은 주담대보다 많으면 남는 금액은 받지 않는 걸로 계산해요</li>
+              <li>중도상환수수료 = 남은 원금 전체 × 수수료율 × (3년 중 남은 날 ÷ 3년)</li>
+              <li>후불 이자는 단리로 쌓여 마지막 달에 한 번에 낸다고 봐요. 누적 비용 그래프는 이자가 생긴 달 기준</li>
+              <li>갈아타는 날부터 한 달 간격으로 계산해요. 실제 납입일과 며칠 차이가 날 수 있어요</li>
+              <li>이주비 중간 상환: 그달 이자를 낸 뒤 원금 일부와 수수료를 내요. 이후 이자는 줄어든 금액으로 계산하고, 갚은 원금은 비용이 아니에요</li>
+              <li>원금을 갚는 돈은 비용이 아니에요. 대신 매달 내는 돈과 남은 원금 탭에서 현금 흐름 차이를 확인하세요</li>
+              <li>2026년 12월 기준 규정상 이주비와 주담대는 동시에 가질 수 없어요. 규정은 바뀔 수 있으니 조합·은행에 꼭 확인하세요</li>
+              <li>이주비 기간 = 이주비 받는 날 ~ 입주(공사 종료). 이주 종료일이나 공사 기간(예: 44개월)과는 따로 봐요. 공사가 늦어지면 입주 예정을 뒤로 바꿔 비교해 보세요</li>
+              <li>이주비는 보통 입주(리모델링 준공) 때 갚거나 잔금대출로 바꿔요. 그 이후는 이 계산에 넣지 않았어요</li>
+              <li>리모델링 조합의 이주비 조건(한도, 금리, 이자 지원)은 단지마다 달라요</li>
+              <li>원 단위 반올림으로 합계 차이가 날 수 있고, 실제 금융기관 약정과 다를 수 있어요</li>
             </ul>
           </div>
         </details>
       </div>
     </section>
+    <a class="card cross-link theme-orange" href="../interest/index.html">
+      <span><small>이어서 보기</small><b>이주비 이자방식 비교</b><em>매월 · 후불 · 후불+매달 상환 · 무이자 중 어떤 게 유리할까요?</em></span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>
+    </a>
   </div>
 </main>
 <script src="js/relocation.js" type="module"></script>

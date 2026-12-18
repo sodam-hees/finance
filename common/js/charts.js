@@ -40,16 +40,20 @@ export function createChart(host, o) {
     const w = Math.max(260, host.clientWidth), h = Math.max(180, host.clientHeight);
     const small = w < 480;
     const n = o.n, all = o.layers.flatMap(l => l.type === 'area' ? l.upper : l.values);
-    const { max, step } = niceScale(o.max ?? Math.max(...all));
+    // o.min: 0이 아닌 바닥값. 간격에 맞춰 내림
+    const dataMax = o.max ?? Math.max(...all);
+    let lo = o.min > 0 ? o.min : 0, sc = niceScale(dataMax - lo);
+    if (lo) { lo = Math.floor(lo / sc.step) * sc.step; sc = niceScale(dataMax - lo); lo = Math.floor(lo / sc.step) * sc.step; }
+    const step = sc.step; let max = lo + sc.max; while (max < dataMax) max += step;
     const left = small ? 40 : 48, right = o.ends?.length ? (small ? 64 : 84) : 12, top = 22, bottom = h - 26;
     const x = i => left + (n === 1 ? 0 : i / (n - 1)) * (w - left - right);
-    const y = v => bottom - v / max * (bottom - top);
+    const y = v => bottom - (v - lo) / (max - lo) * (bottom - top);
     geo = { x, y, left, right, w, top, bottom, n };
 
     let s = `<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg" role="presentation">`;
-    for (let v = 0; v <= max + 1e-6; v += step) {
+    for (let v = lo; v <= max + 1e-6; v += step) {
       const yy = y(v).toFixed(1);
-      s += `<line class="${v === 0 ? 'base' : 'grid'}" x1="${left}" x2="${w - right}" y1="${yy}" y2="${yy}"/>`;
+      s += `<line class="${v === lo ? 'base' : 'grid'}" x1="${left}" x2="${w - right}" y1="${yy}" y2="${yy}"/>`;
       s += `<text x="${left - 8}" y="${+yy + 4}" text-anchor="end">${axis(v)}</text>`;
     }
     // x축: 시작일 + 일정 연수 간격
@@ -58,13 +62,13 @@ export function createChart(host, o) {
     s += `<text x="${x(0)}" y="${h - 6}" text-anchor="start">${dots(o.dates[0])}</text>`;
     for (let yr = yearStep; yr * 12 < n - 1; yr += yearStep) {
       const xx = x(yr * 12);
-      if (xx - x(0) < (small ? 74 : 84) || x(n - 1) - xx < (small ? 74 : 84)) continue;
+      if (xx - x(0) < (small ? 60 : 72) || x(n - 1) - xx < (small ? 60 : 72)) continue;
       s += `<text x="${xx}" y="${h - 6}" text-anchor="middle">${yr}년</text>`;
     }
-    if (n > 1) s += `<text x="${x(n - 1)}" y="${h - 6}" text-anchor="end">${dots(o.dates[n - 1])}</text>`;
+    s += `<text x="${x(n - 1)}" y="${h - 6}" text-anchor="end">${dots(o.dates[n - 1])}</text>`;
 
     const pts = (vals, from = 0, to = n - 1) => { let p = ''; for (let i = from; i <= to; i++) p += `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(vals[i]).toFixed(1)}`; return p; };
-    const back = vals => { let p = ''; for (let i = n - 1; i >= 0; i--) p += `L${x(i).toFixed(1)},${y(vals ? vals[i] : 0).toFixed(1)}`; return p; };
+    const back = vals => { let p = ''; for (let i = n - 1; i >= 0; i--) p += `L${x(i).toFixed(1)},${y(vals ? vals[i] : lo).toFixed(1)}`; return p; };
     for (const l of o.layers) {
       if (l.type === 'area') s += `<path class="${l.cls}" d="${pts(l.upper)}${back(l.lower)}Z"/>`;
       else s += `<path class="${l.cls}" d="${pts(l.values)}"/>`;

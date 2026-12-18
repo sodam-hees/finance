@@ -133,11 +133,11 @@ svg { display: block }
 }
 .amount-field span, .stepper span { font-size: 17px; font-weight: 700; color: var(--ink-2) }
 .date-field { margin-top: 2px }
-#date-open {
+#date-open, .date-btn {
   width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
   min-height: 36px; padding: 0; border: 0; background: transparent; font-size: 18px; font-weight: 700; text-align: left;
 }
-#date-open svg { width: 22px; height: 22px; fill: none; stroke: var(--ink-3); stroke-width: 1.7; stroke-linecap: round }
+#date-open svg, .date-btn svg { width: 22px; height: 22px; fill: none; stroke: var(--ink-3); stroke-width: 1.7; stroke-linecap: round }
 .error { color: #dc2626; font-size: 14px; font-weight: 600 }
 .form-action { padding: 16px 20px 20px }
 .primary {
@@ -159,18 +159,18 @@ svg { display: block }
 @media (max-width: 900px) { .form-guide .wide { display: none } .form-guide .narrow { display: inline } }
 
 /* 달력 */
-#date-dialog {
+#date-dialog, .cal-dialog {
   width: min(360px, calc(100vw - 32px)); border: 0; border-radius: var(--r-lg); padding: 16px;
   background: var(--surface); color: var(--ink); box-shadow: 0 24px 64px rgb(0 0 0 / .25);
 }
-#date-dialog::backdrop { background: rgb(10 14 30 / .45); backdrop-filter: blur(2px) }
+#date-dialog::backdrop, .cal-dialog::backdrop { background: rgb(10 14 30 / .45); backdrop-filter: blur(2px) }
 .calendar-head { display: grid; grid-template-columns: 44px 1fr 1fr 44px; gap: 6px; align-items: center }
-.calendar-head button, #cal-range button { height: 40px; border: 0; border-radius: var(--r-sm); background: transparent; font-weight: 700; font-size: 16px }
+.calendar-head button, #cal-range button, .cal-range button { height: 40px; border: 0; border-radius: var(--r-sm); background: transparent; font-weight: 700; font-size: 16px }
 .calendar-head button:hover, #cal-range button:hover { background: var(--surface-2) }
 .calendar-head button[aria-pressed=true] { background: var(--theme-soft); color: var(--theme) }
 .calendar-content { margin-top: 10px; min-height: 300px }
-#cal-range { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; font-weight: 700 }
-#cal-range button { width: 40px }
+#cal-range, .cal-range { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; font-weight: 700 }
+#cal-range button, .cal-range button { width: 40px }
 .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px }
 .calendar-grid[data-mode=year], .calendar-grid[data-mode=month] { grid-template-columns: repeat(3, 1fr); gap: 6px }
 .calendar-grid .weekday { text-align: center; font-size: 13px; font-weight: 700; color: var(--ink-3); padding: 6px 0 }
@@ -181,11 +181,11 @@ svg { display: block }
 .calendar-grid button:hover { background: var(--surface-2) }
 .calendar-grid button.calendar-today { box-shadow: inset 0 0 0 1.5px var(--line-strong) }
 .calendar-grid button[aria-pressed=true] { background: var(--theme) !important; color: #fff !important }
-#cal-limits { margin-top: 10px; font-size: 13px; color: var(--ink-3); text-align: center }
+#cal-limits, .cal-limits { margin-top: 10px; font-size: 13px; color: var(--ink-3); text-align: center }
 .calendar-actions { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line) }
-#cal-selected { flex: 1; text-align: center; font-size: 14px; font-weight: 700 }
-#cal-today, #cal-confirm { height: 40px; padding: 0 14px; border-radius: var(--r-sm); font-weight: 700; font-size: 14px; border: 1px solid var(--line-strong); background: var(--surface) }
-#cal-confirm { background: var(--theme); border-color: var(--theme); color: light-dark(#fff, #14161c) }
+#cal-selected, .cal-selected { flex: 1; text-align: center; font-size: 14px; font-weight: 700 }
+#cal-today, #cal-confirm, .cal-today, .cal-confirm { height: 40px; padding: 0 14px; border-radius: var(--r-sm); font-weight: 700; font-size: 14px; border: 1px solid var(--line-strong); background: var(--surface) }
+#cal-confirm, .cal-confirm { background: var(--theme); border-color: var(--theme); color: light-dark(#fff, #14161c) }
 
 /* ===== 6. 메인: 계산기 카드 ===== */
 .home-content { display: grid; gap: 10px }
@@ -506,43 +506,136 @@ table.details tr:last-child td { border-bottom: 0 }
   *, *::before, *::after { transition: none !important; animation: none !important }
 }
 
-/* ===== 9. 주담대 vs 이주비 (v1.7): 입력 그룹 2개, 이자 방식 선택, 방식별 비교표 ===== */
-.reloc-page .group-title { grid-column: 1 / -1; font-size: 14px; font-weight: 800; color: var(--panel-ink); margin: 6px 2px -2px; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap }
-.reloc-page .group-title.first { margin-top: 0 }
-.reloc-page .group-title small { font-size: 12.5px; font-weight: 600; color: var(--ink-3) }
-.reloc-page .mode-card { grid-column: span 2 }
-.reloc-page .lbl { font-size: 14px; font-weight: 700; color: var(--ink-2) }
-.reloc-page .mode-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px }
-.seg.mini { padding: 3px }
-.seg.mini button { height: 32px; padding: 0 12px; font-size: 14px }
-.seg.mini button[aria-pressed=true] { background: var(--theme); color: light-dark(#fff, #14161c) }
-#r-compound.off { visibility: hidden }
-.reloc-page .input-card.is-off { opacity: .45 }
-.quick-buttons.two { grid-template-columns: repeat(2, 52px) }
-.date-btn {
-  width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  min-height: 36px; padding: 0; border: 0; background: transparent; font-size: 18px; font-weight: 700; text-align: left;
-}
-.date-btn svg { width: 22px; height: 22px; fill: none; stroke: var(--ink-3); stroke-width: 1.7; stroke-linecap: round }
-.reloc-page .form-action { align-self: stretch }
-.reloc-page .stepper span { white-space: nowrap }
-.reloc-page table.cmp th .sub { padding-left: 12px; font-size: 13.5px; color: var(--ink-3) }
-.summary-notes { margin: 12px 0 0; padding-left: 18px; display: grid; gap: 4px; color: var(--ink-2); font-size: 15px }
-.summary-notes b { color: var(--ink) }
-.summary-notes b.c-pr { color: var(--principal) }
-table.cmp.modes thead th { color: var(--ink-2); font-weight: 700 }
-table.cmp.modes tr.current th, table.cmp.modes tr.current td { color: var(--theme) }
-table.cmp.modes tr.current th { font-weight: 800 }
-table.cmp.modes th em { font-style: normal; font-size: 12px; font-weight: 800; margin-left: 6px; padding: 2px 8px; border-radius: 999px; background: var(--theme-soft); color: var(--theme) }
-.reloc-page table.details td:nth-child(5) { font-weight: 400 }
-.reloc-page table.details td:nth-child(6) { font-weight: 800 }
-.reloc-page #detail-note { margin-top: 10px }
-@media (max-width: 1100px) { .reloc-page .mode-card { grid-column: 1 / -1 } }
+/* 공통 중도상환수수료율: 필요한 계산기(body.uses-fee)에서만 보임 — 대출 비교에서는 숨김 */
+.fee-card { display: none }
+.uses-fee .fee-card { display: block }
+.field-note { font-size: 12.5px; color: var(--ink-3); margin-top: 2px; line-height: 1.35 }
+.loan-page.uses-fee #common-form-host .input-scroll { grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)) }
+.uses-fee .fee-card .field-heading { flex-wrap: wrap }
+.cal-dialog.month-only .calendar-head { grid-template-columns: 44px 1fr 44px }
+
+/* ===== 9. v1.7: 4개 메뉴, 이주비 두 계산기, 모바일 축소 ===== */
+/* 메인 메뉴 4개: PC 한 화면에 들어오게 살짝 촘촘히 */
+.landing .home-content { gap: 10px }
+.landing .service-card { padding: 12px 20px; gap: 16px; grid-template-columns: minmax(0, 1fr) 170px }
+.landing .service-card h2 { font-size: 19px; margin-top: 6px }
+.landing .service-card p { font-size: 14px; margin-top: 4px }
+.landing .service-foot { margin-top: 6px; font-size: 14px }
+.landing .service-art { height: 82px; padding: 10px }
+.service-tags { display: flex; align-items: center; gap: 6px; flex-wrap: wrap }
+/* 준비 중: 카드 전체를 흐리게, 작은 회색 배지, 클릭·hover 효과 없음 */
+.service-card.unavailable { opacity: .5; cursor: default; box-shadow: none }
+.service-card.unavailable:hover { transform: none; border-color: var(--line) }
+.service-card .soon { font-size: 11.5px; font-weight: 700; color: var(--ink-3); background: var(--surface-2); border: 1px solid var(--line); padding: 2px 8px; border-radius: 999px }
+
+/* 2번 ↔ 3번 오가는 연결 링크 */
+.cross-link { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 20px; color: inherit; text-decoration: none; border-left: 4px solid var(--theme); transition: border-color .15s, box-shadow .15s }
+.cross-link:hover { box-shadow: 0 10px 28px rgb(16 24 40 / .1) }
+.cross-link span { display: grid; gap: 2px }
+.cross-link small { font-size: 12.5px; font-weight: 700; color: var(--ink-3) }
+.cross-link b { font-size: 17px; font-weight: 800; color: var(--theme) }
+.cross-link em { font-style: normal; font-size: 14px; color: var(--ink-2) }
+.cross-link svg { width: 22px; height: 22px; flex: none; fill: none; stroke: var(--theme); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
+
+/* ===== 10. 모바일 축소 (PC는 그대로) ===== */
 @media (max-width: 600px) {
-  .reloc-page .input-scroll { grid-template-columns: repeat(2, minmax(0, 1fr)) }
-  .reloc-page .input-scroll > .input-card { grid-column: 1 / -1 }
-  .reloc-page .input-scroll > .input-card.half { grid-column: span 1 }
-  .reloc-page .amount-field input, .reloc-page .stepper input { font-size: 22px }
-  .seg.mini button { padding: 0 10px }
-  .reloc-page th .long { display: none }
+  /* 헤더 높이 절반, 설명은 한 줄 */
+  .hero { padding: 10px 0 34px }
+  .hero-inner { gap: 4px 10px; align-items: center; flex-wrap: nowrap }
+  .hero-inner > div:first-child { min-width: 0; flex: 1 }
+  .hero h1 { font-size: 20px }
+  .hero p { margin-top: 2px; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+  .landing .hero-inner { flex-wrap: wrap }
+  .hero-meta { font-size: 11px; line-height: 1.4; display: flex; gap: 0 8px; flex-wrap: wrap; opacity: .9 }
+  .home-link { min-height: 32px; padding: 0 10px; font-size: 12.5px; gap: 4px; align-self: flex-start }
+  .home-link svg { width: 14px; height: 14px }
+  /* 카드 바깥 여백 줄여서 화면 폭 넓게 */
+  .hero-inner, .page, .page-foot { padding-inline: 8px }
+  .page { margin-top: -26px }
+  .workspace, .loan-page .workspace { gap: 10px }
+  .analysis { gap: 10px }
+  .card, .input-panel { border-radius: 14px }
+  /* 입력칸: 글씨·간격 줄이기 */
+  .input-panel .panel-head { padding: 10px 12px 6px }
+  .input-panel h2 { font-size: 16px }
+  .sharehint { font-size: 11.5px }
+  .reset { height: 30px; padding: 0 10px; font-size: 12.5px }
+  .head-toggle { width: 32px; height: 32px }
+  .input-scroll { padding: 0 10px; gap: 6px }
+  .input-card { padding: 6px 10px; border-radius: 10px }
+  .input-card > label, .field-heading label { font-size: 13px }
+  .quick-buttons { grid-template-columns: repeat(3, 46px); gap: 3px }
+  .quick-buttons button { height: 26px; font-size: 12px }
+  .amount-field input, .stepper input, .mode-page .stepper input, .mode-page .amount-field input, .mv-panel .stepper input, .pre-grid .amount-field input, .pre-grid .stepper input { font-size: 20px !important }
+  .amount-field span, .stepper span { font-size: 13px }
+  #date-open, .date-btn { min-height: 0; padding-block: 2px; font-size: 16px }
+  #date-open svg, .date-btn svg { width: 18px; height: 18px }
+  .field-note { font-size: 11.5px }
+  .mode-seg button { height: 30px; font-size: 12.5px }
+  .form-guide { font-size: 12.5px; margin: 8px 10px 10px !important; padding: 8px 10px !important }
+  #input-summary { padding: 0 12px 10px; font-size: 13.5px }
+  .form-action, .calc-bar { gap: 6px }
+  .primary, .loan-page .primary { height: 44px; min-height: 0; font-size: 15px }
+  /* 입력칸 한 줄형: 왼쪽 위 이름·아래 숫자, 오른쪽 빠른 버튼 */
+  .input-card:has(> .field-heading) { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; align-items: center }
+  .input-card > .field-heading { display: contents }
+  .input-card > .field-heading > label { grid-column: 1; grid-row: 1 }
+  .input-card > .field-heading > .quick-buttons { grid-column: 2; grid-row: 1 / span 2 }
+  .input-card:has(> .field-heading) > .amount-field, .input-card:has(> .field-heading) > .stepper { grid-column: 1; grid-row: 2; margin-top: 0 }
+  .input-card:has(> .field-heading) > .field-note { grid-column: 1 / -1 }
+  .input-card:has(> .field-heading) .amount-field input, .input-card:has(> .field-heading) .stepper input { padding: 0; field-sizing: content; width: auto; min-width: 1.2ch; flex: 0 1 auto }
+  .input-card:has(> .field-heading) .amount-field, .input-card:has(> .field-heading) .stepper > div { justify-content: flex-start }
+  .landing .hero-inner > div:first-child { flex-basis: 100% }
+  /* 메인 카드 */
+  .landing .service-card { padding: 12px 14px; gap: 8px; grid-template-columns: minmax(0, 1fr) }
+  .landing .service-card h2 { font-size: 16.5px; margin-top: 4px }
+  .landing .service-card p { font-size: 13px }
+  .service-card .tag { font-size: 11.5px; padding: 2px 8px }
+  .landing .service-foot { font-size: 13px; margin-top: 4px }
+  /* 결과 카드·표 */
+  .compare-card, .chart-card, .method, .card.compare-card { padding: 12px 10px }
+  details.fold > summary { padding: 12px 12px; font-size: 15px }
+  .fold-body { padding: 0 10px 12px }
+  .chart-top h3 { font-size: 16px }
+  .finding { font-size: 13px }
+  .chart { height: 220px }
+  .legend { font-size: 12px; gap: 4px 10px }
+  table.cmp { font-size: 13px; margin-top: 8px }
+  table.cmp th, table.cmp td, .compare-table table.cmp th, .compare-table table.cmp td { padding: 6px 3px }
+  table.cmp td { font-size: 12.5px }
+  table.cmp th:first-child { font-size: 12px }
+  table.cmp thead th { font-size: 12.5px }
+  table.details, table.cases { font-size: 12.5px }
+  table.details th, table.details td, table.cases th, table.cases td { padding: 6px 8px }
+  table.details th, table.cases th { font-size: 11.5px }
+  .compare-table .period-head { font-size: 13.5px }
+  .period-slider label, .pp-slider label { font-size: 13.5px }
+  .pp-slider output { font-size: 15px }
+  .pp-effect { font-size: 13px; padding: 8px 10px }
+  .seg button { height: 30px; font-size: 12.5px }
+  .empty { padding: 28px 14px; font-size: 13.5px }
+  .empty strong { font-size: 16px }
+  .notice ul { font-size: 12.5px }
+  .planned { padding: 20px 14px }
+  .planned h2 { font-size: 19px }
+  /* 이주비 이자방식: 요약 카드 촘촘히 */
+  .mode-page .sum-grid { gap: 8px }
+  .mode-page .sum-card { padding: 10px 12px }
+  .mode-page .sum-card h3 { font-size: 14.5px }
+  .mode-page .sum-card .big { font-size: 21px }
+  .mode-page .sum-card .big-l, .sum-card .sdesc, .sum-card .vs { font-size: 11.5px }
+  .mode-page .sum-card dl { font-size: 12.5px; margin-top: 6px; padding-top: 6px }
+  .mode-page .sum-card { padding: 9px 12px }
+  .mode-page .sum-card .sdesc { display: none }
+  .mode-page .sum-card .tags { top: 8px; right: 8px }
+  .mode-page .sum-card .tag { font-size: 10.5px; padding: 1px 6px }
+  .mode-page .sum-card .big { font-size: 19px }
+  .mode-page .sum-card .big-l { margin-top: 2px; font-size: 11px }
+  .mode-page .sum-card dl { grid-template-columns: auto auto auto auto; gap: 2px 8px; font-size: 11.5px }
+  .mode-page #chart-tabs { grid-template-columns: repeat(3, 1fr) }
+  .mode-page #range-tabs { display: grid; grid-template-columns: 1fr 1fr; width: 100% }
+  .cross-link { padding: 10px 12px }
+  .cross-link b { font-size: 15px } .cross-link em { font-size: 12.5px }
 }
+
+body:not(.uses-fee) .fee-card { display: none !important }

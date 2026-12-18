@@ -21,6 +21,13 @@ if (host) {
       <path d="M22 60l28-24 28 24v40H22z" fill="var(--surface)" stroke="var(--c)" stroke-width="3"/><path d="M42 100V78h16v22" stroke="var(--c)" stroke-width="3"/>
       <path d="M122 60l28-24 28 24v40h-56z" fill="var(--c)" stroke="var(--c)" stroke-width="3"/><path d="M142 100V78h16v22" stroke="var(--surface)" stroke-width="3"/>
       <path d="M88 50h24m-6-6 6 6-6 6M112 72H88m6-6-6 6 6 6" stroke="var(--ink-2)" stroke-width="2.5"/></svg>`,
+    interest: `<svg viewBox="0 0 200 110" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M10 100h180" stroke="var(--line-strong)" stroke-width="1.5"/>
+      <path d="M14 40h100" stroke="var(--ink-3)" stroke-width="2.5" stroke-dasharray="4 6"/>
+      <path d="M14 40L114 20" stroke="var(--c)" stroke-width="4"/>
+      <path d="M14 40L114 62" stroke="var(--green)" stroke-width="4"/>
+      <path d="M114 14v86" stroke="var(--line-strong)" stroke-width="1.5" stroke-dasharray="3 4"/>
+      <path d="M114 20L186 70M114 62L186 92" stroke="var(--ink-3)" stroke-width="2.5"/></svg>`,
     early: `<svg viewBox="0 0 200 110" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">
       <path d="M10 100h180" stroke="var(--line-strong)" stroke-width="1.5"/>
       <path d="M14 16L186 98" stroke="var(--ink-3)" stroke-width="2.5" stroke-dasharray="4 6"/>
@@ -28,15 +35,16 @@ if (host) {
       <circle cx="84" cy="49.5" r="6" fill="var(--surface)" stroke="var(--c)" stroke-width="3"/></svg>`
   };
   const services = [
-    { id: 'loan', tag: '상환 방식 비교', title: '원리금균등 vs 원금균등', desc: '월 상환액이 어떻게 달라지고, 총 이자는 얼마나 차이 나는지 그래프로 비교해요.', href: 'loan/index.html', theme: 'purple' },
-    { id: 'relocation', tag: '이주비 갈아타기', title: '주담대 vs 이주비', desc: '지금 주담대를 유지할지, 이주비로 갈아탈지 이주 기간 동안 드는 비용으로 비교해요.', href: 'relocation/index.html', theme: 'orange' },
+    { id: 'loan', tag: '상환방식 비교', title: '원리금균등 vs 원금균등', desc: '월 상환액과 총 이자가 얼마나 다른지 그래프로 비교해요.', href: 'loan/index.html', theme: 'purple' },
+    { id: 'relocation', tag: '주담대 전환 비교', title: '주담대 유지 vs 이주비 갈아타기', desc: '이주 기간 동안 지금 주담대를 둘지, 이주비로 갈아탈지 비용을 비교해요.', href: 'relocation/index.html', theme: 'orange' },
+    { id: 'interest', tag: '이주비 이자방식 비교', title: '매월 · 후불 · 무이자', desc: '후불 중 매달 갚는 경우까지, 입주 뒤 주담대와 이어서 비교해요.', href: 'interest/index.html', theme: 'orange' },
     { id: 'early', tag: '중도상환', title: '중도상환 계산기', desc: '중간에 갚았을 때 수수료와 줄어드는 이자를 경우별로 정리해 드려요.', theme: 'green' }
   ];
   host.innerHTML = services.map(({ id, tag, title, desc, href, theme }) => {
     const el = href ? 'a' : 'article';
     return `<${el} class="service-card theme-${theme}${href ? '' : ' unavailable'}" ${href ? `href="${href}"` : 'aria-disabled="true"'}>
-      <div><span class="tag">${tag}</span><h2>${title}</h2><p>${desc}</p>
-      <div class="service-foot">${href ? '계산하기' + arrow : '준비 중'}</div></div>
+      <div><div class="service-tags"><span class="tag">${tag}</span>${href ? '' : '<span class="soon">준비 중</span>'}</div><h2>${title}</h2><p>${desc}</p>
+      ${href ? `<div class="service-foot">계산하기${arrow}</div>` : ''}</div>
       <div class="service-art">${art[id]}</div></${el}>`;
   }).join('');
 

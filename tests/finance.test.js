@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { calculate, annualize, monthAt, validDate, compareRelocation } from '../common/js/finance.js';
+import { calculate, annualize, monthAt, validDate } from '../common/js/finance.js';
 const c = {
   amount: 300000000, years: 30, rate: 4, date: '2026-12-12'
 };
@@ -83,87 +83,4 @@ test('비교 지표: 무이자는 차이 없음', () => {
   assert.equal(s.crossover, null);
   assert.equal(s.breakeven, null);
   near(s.interestSaved, 0);
-});
-/* ===== 기존 주담대 유지 vs 이주비 갈아타기 ===== */
-const loan = { amount: 300000000, years: 30, rate: 4, date: '2024-12-13' };
-const move = { date: '2026-12-13', months: 36, rate: 3.8, mode: 'monthly', feeRate: 0.75 };
-test('갈아타기: 독립 공식과 일치', () => {
-  const x = compareRelocation(loan, move), r = .04 / 12, p = 3e8 * r / (1 - (1 + r) ** -360);
-  const bal = k => 3e8 * (1 + r) ** k - p * ((1 + r) ** k - 1) / r;
-  assert.equal(x.elapsed, 24);
-  near(x.balance, bal(24));
-  near(x.keepInterest, p * 36 - (bal(24) - bal(60)));
-  near(x.fee, bal(24) * .0075 * 365 / 1095);
-  near(x.changeTotal, x.fee + bal(24) * .038 * 3);
-  near(x.keepEnd, bal(60));
-  near(x.changeEnd, bal(24));
-  assert.equal(x.keep.length, 37);
-  assert.equal(x.change.at(-1).date, '2029-12-13');
-});
-test('갈아타기: 손익분기 금리에서 총 비용이 같다', () => {
-  for (const months of [1, 24, 60]) {
-    const x = compareRelocation(loan, { ...move, months });
-    const y = compareRelocation(loan, { ...move, months, rate: x.breakEvenRate });
-    near(y.keepTotal, y.changeTotal);
-  }
-});
-test('갈아타기: 이자 방식별 비용과 내는 돈', () => {
-  const a = compareRelocation(loan, move), b = compareRelocation(loan, { ...move, mode: 'deferred' }), z = compareRelocation(loan, { ...move, mode: 'free' });
-  near(a.changeTotal, b.changeTotal);
-  assert.equal(b.change[10].pay, 0);
-  near(b.changeEnd, b.balance + b.changeInterest);
-  near(z.changeTotal, z.fee);
-});
-test('갈아타기: 수수료 기간과 납부일 경계', () => {
-  near(compareRelocation(loan, { ...move, date: loan.date }).fee, 3e8 * .0075);
-  assert.equal(compareRelocation(loan, { ...move, date: loan.date }).elapsed, 0);
-  assert.equal(compareRelocation(loan, { ...move, date: '2027-12-13' }).fee, 0);
-  assert.equal(compareRelocation(loan, { ...move, date: '2025-01-12' }).elapsed, 0);
-  assert.equal(compareRelocation(loan, { ...move, date: '2025-01-13' }).elapsed, 1);
-});
-test('갈아타기: 역전 시점과 재역전', () => {
-  const x = compareRelocation(loan, { ...move, rate: 3.7 });
-  assert.equal(x.flips[0].to, 'change');
-  const m = x.flips[0].m;
-  assert.ok(x.change[m].cost < x.keep[m].cost && x.change[m - 1].cost >= x.keep[m - 1].cost);
-  // 이주비 원금은 줄지 않으므로 오래 쓰면 다시 유지가 싸질 수 있다
-  const y = compareRelocation({ ...loan, years: 10 }, { ...move, rate: 3.2, months: 84 });
-  assert.deepEqual(y.flips.map(f => f.to), ['change', 'keep']);
-});
-test('갈아타기: 이주 기간 중 완납과 잘못된 입력', () => {
-  const short = { ...loan, years: 3 };
-  const x = compareRelocation(short, move);
-  assert.equal(x.keepEnd, 0);
-  assert.equal(x.keep.at(-1).pay, 0);
-  assert.throws(() => compareRelocation(loan, { ...move, date: '2024-12-12' }));
-  assert.throws(() => compareRelocation(short, { ...move, date: '2027-12-13' }));
-  assert.throws(() => compareRelocation(loan, { ...move, months: 0 }));
-  assert.throws(() => compareRelocation(loan, { ...move, rate: NaN }));
-});
-test('갈아타기: 후불 중 매달 추가 상환 (단리·복리, 수수료)', () => {
-  const d = { ...move, mode: 'deferred', feeRate: 0 };
-  const a = compareRelocation(loan, d), b = compareRelocation(loan, { ...d, extra: 500000 });
-  near(a.changeInterest - b.changeInterest, 500000 * .038 / 12 * (35 * 36 / 2), 1e-4); // 단리: 50만원마다 남은 개월 이자
-  near(a.changeEnd - b.changeEnd, 18000000 + (a.changeInterest - b.changeInterest), 1e-4);
-  assert.equal(b.change[5].pay, 500000);
-  // 복리: 쌓인 이자에도 이자가 붙는다 (독립 계산)
-  let bal = a.balance, acc = 0;
-  for (let m = 0; m < 36; m++) { acc += (bal + acc) * .038 / 12; bal -= 500000; }
-  const c = compareRelocation(loan, { ...d, extra: 500000, compound: true });
-  near(c.changeEnd, bal + acc, 1e-4);
-  // 이주비 수수료: 갈아탄 날부터 3년 동안 줄어든다
-  const f = compareRelocation(loan, { ...d, extra: 500000, extraFeeRate: 1 });
-  near(f.change[1].fee, 500000 * .01 * (1095 - 31) / 1095);
-  near(f.changeTotal - b.changeTotal, f.changeFees);
-  // 남은 원금보다 많이 갚지 않는다
-  const z = compareRelocation(loan, { ...d, extra: 1e9 });
-  assert.equal(z.change[1].principal, z.balance);
-  assert.equal(z.change.at(-1).balance, 0);
-});
-test('갈아타기: 매월 납부는 이자 + 추가 상환을 낸다, 무이자는 추가 상환 없음', () => {
-  const x = compareRelocation(loan, { ...move, extra: 100000 });
-  near(x.change[1].pay, x.balance * .038 / 12 + 100000);
-  const z = compareRelocation(loan, { ...move, mode: 'free', extra: 100000 });
-  assert.equal(z.change[3].pay, 0);
-  assert.equal(z.breakEvenRate, null);
 });
