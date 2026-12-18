@@ -178,8 +178,12 @@ function render() {
 
 /* ===== 남은 원금 문구: 고른 시점(갈아타는 날이면 입주 시점)의 실제 잔액 기준 ===== */
 function balFinding(at) {
-  const r = res, i = at || r.P, K = r.keep[i], S = r.sw[i], kb = K.balance, sb = S.debt, pre = r.pre;
-  const when = i === r.P ? `입주 때(${dots(S.date)})` : `${i}개월째(${dots(S.date)})`;
+  const r = res, i = at, K = r.keep[i], S = r.sw[i], kb = K.balance, sb = S.debt, pre = r.pre;
+  const when = i === 0 ? `갈아타는 날(${dots(S.date)})` : i === r.P ? `입주 때(${dots(S.date)})` : `${i}개월째(${dots(S.date)})`;
+  if (i === 0) {
+    const g0 = sb - kb;
+    return `${when} 유지하면 남은 주담대 <b class="c-keep">${short(kb)}</b>, 갈아타면 이주비 원금 <b class="c-sw">${short(sb)}</b>이에요.${r.cash >= 0.5 ? ` 모자란 ${short(r.cash)}은 내 돈으로 갚아요.` : ''} ${Math.abs(g0) < 0.5 ? '두 방식의 남은 원금이 같아요.' : `이주비로 갈아타면 남은 원금이 <b class="c-diff">${short(Math.abs(g0))}</b> ${g0 > 0 ? '많아요' : '적어요'}.`}`;
+  }
   const keepTxt = kb < 0.5 ? '유지하면 주담대를 다 갚아 <b class="c-keep">0원</b>' : `유지하면 원금이 줄어 <b class="c-keep">${short(kb)}</b>`;
   // 이주비: 중간 상환 전에는 그대로, 상환한 달부터는 줄어든 잔액
   const swTxt = !pre ? `갈아타면 이주비 원금 <b class="c-sw">${short(sb)}</b> 그대로예요`
@@ -221,17 +225,17 @@ function draw() {
     const P = r.P, monthlyU = i => mode === 'monthly' ? S[i].interest - (S[i].fee || 0) : 0;
     const kp = K.map((x, i) => i ? x.total : K[1].total), sp = S.map((x, i) => monthlyU(i || 1));
     const once = [];
-    if (r.fee >= 0.5) once.push({ i: 0, text: `갈아타는 날 ${short(r.fee)}`, what: '주담대 중도상환수수료' });
-    if (r.cash) once.push({ i: 0, text: `갈아타는 날 ${short(r.cash)}`, what: '모자란 원금을 내 돈으로 상환, 비용 아님' });
-    if (r.pre) once.push({ i: r.pre.k, text: `${dots(S[r.pre.k].date)} ${short(r.pre.amount + r.preFee)}`, what: r.preFee >= 0.5 ? '이주비 중간 상환 + 수수료' : '이주비 중간 상환' });
-    if (r.settle.total >= 0.5) once.push({ i: P, text: `입주 때 ${short(r.settle.total)}`, what: `입주 정산: ${[r.settle.principal >= 0.5 ? '이주비 원금' : '', r.settle.interest >= 0.5 ? '후불 이자' : ''].filter(Boolean).join(' + ')}` });
+    if (r.fee >= 0.5) once.push({ i: 0, amt: short(r.fee), text: `갈아타는 날 ${short(r.fee)}`, what: '주담대 중도상환수수료' });
+    if (r.cash) once.push({ i: 0, amt: short(r.cash), text: `갈아타는 날 ${short(r.cash)}`, what: '모자란 원금을 내 돈으로 상환, 비용 아님' });
+    if (r.pre) once.push({ i: r.pre.k, amt: short(r.pre.amount + r.preFee), text: `${dots(S[r.pre.k].date)} ${short(r.pre.amount + r.preFee)}`, what: r.preFee >= 0.5 ? '이주비 중간 상환 + 수수료' : '이주비 중간 상환' });
+    if (r.settle.total >= 0.5) once.push({ i: P, amt: short(r.settle.total), text: `입주 때 ${short(r.settle.total)}`, what: `입주 정산: ${[r.settle.principal >= 0.5 ? '이주비 원금' : '', r.settle.interest >= 0.5 ? '후불 이자' : ''].filter(Boolean).join(' + ')}` });
     const oneAt = i => once.filter(o => o.i === i);
     // 원금균등은 매달 줄어듦: 마지막으로 낸 달(만기가 먼저면 만기 달)까지
     const kLast = K[r.keepPaidOff || P].total;
-    finding = `매달 내는 돈은 유지하면 ${loan.method === 'principal' ? `<b class="c-keep">${short(K[1].total)}에서 ${short(kLast)}</b>으로 줄고(원금균등, 원금 포함)` : `<b class="c-keep">${short(K[1].total)}</b>(원리금균등, 원금 포함)`}${r.keepPaidOff ? `, 주담대는 ${r.keepPaidOff}개월째 다 갚아요` : ''}, 갈아타면 <b class="c-sw">${short(sp[1])}</b>${mode === 'monthly' ? '(이자만)' : ''}이에요. ${once.length ? `한 번에 내는 돈은 ${once.map(o => `<b>${o.text}</b>(${o.what})`).join(', ')}이에요.` : ''}`;
+    finding = `매달 내는 돈은 유지하면 ${loan.method === 'principal' ? `<b class="c-keep">${short(K[1].total)}에서 ${short(kLast)}</b>으로 줄고(원금균등, 원금 포함)` : `<b class="c-keep">${short(K[1].total)}</b>(원리금균등, 원금 포함)`}${r.keepPaidOff ? `, 주담대는 ${r.keepPaidOff}개월째 다 갚아요` : ''}, 갈아타면 <b class="c-sw">${short(sp[1])}</b>${mode === 'monthly' ? '(이자만)' : ''}${r.pre && mode === 'monthly' && r.pre.k < P ? `, ${dots(S[r.pre.k].date)} 중간 상환 뒤엔 <b class="c-sw">${short(sp[r.pre.k + 1])}</b>` : ''}이에요. ${once.length ? `한 번에 내는 돈은 ${once.map(o => `<b>${o.text}</b>(${o.what})`).join(', ')}이에요.` : ''}`;
     o = { layers: [{ type: 'line', values: kp, cls: 'l-keep' }, { type: 'line', values: sp, cls: 'l-sw' }],
       dots: [{ values: kp, cls: 'dot-keep' }, { values: sp, cls: 'dot-sw' }],
-      tip: i => head(i) + tipRow('keep', '유지', i ? kp[i] : 0) + tipRow('switch', '갈아타기 매달', i ? sp[i] : 0) + oneAt(i).map(o => `<div><span>+ ${o.what}</span><span>${o.text.split(" ").slice(-1)[0]}</span></div>`).join('') };
+      tip: i => head(i) + tipRow('keep', '유지', i ? kp[i] : 0) + tipRow('switch', '갈아타기 매달', i ? sp[i] : 0) + oneAt(i).map(o => `<div><span>+ ${o.what}</span><span>${o.amt}</span></div>`).join('') };
   } else {
     const kb = K.map(x => x.balance), sb = S.map(x => x.debt);
     finding = balFinding(sel);
@@ -307,7 +311,8 @@ $$('.fold-toggle').forEach(btn => btn.onclick = () => { const open = btn.closest
 function restoreMv() {
   const v = getMv();
   if (v.amount != null) $('#mv-amount').value = Number(v.amount).toLocaleString('ko-KR');
-  if (v.rate != null) $('#mv-rate').value = Number(v.rate).toFixed(2);
+  if (v.rate === null) $('#mv-rate').value = '';
+  else if (v.rate != null) $('#mv-rate').value = Number(v.rate).toFixed(2);
   if (v.start) $('#mv-date').value = v.start.length === 7 ? v.start + '-01' : v.start;
   if (v.end) $('#mv-end').value = v.end;
   if (v.preFee != null) preFeeEl.value = Number(v.preFee).toFixed(2);
@@ -317,7 +322,7 @@ function restoreMv() {
   if (v.mode) $$('#mv-mode button').find(b => b.dataset.mode === v.mode)?.click();
 }
 function saveMv() {
-  setMv({ amount: Number($('#mv-amount').value.replaceAll(',', '')) || 0, rate: Number($('#mv-rate').value) || 0, start: $('#mv-date').value, end: $('#mv-end').value, mode, preFee: Number(preFeeEl.value) || 0, preMonth: $('#pre-month').value, preAmount: Number(preAmount.value.replaceAll(',', '')) || 0 });
+  setMv({ amount: Number($('#mv-amount').value.replaceAll(',', '')) || 0, rate: $('#mv-rate').value.trim() === '' ? null : Number($('#mv-rate').value) || 0, start: $('#mv-date').value, end: $('#mv-end').value, mode, preFee: Number(preFeeEl.value) || 0, preMonth: $('#pre-month').value, preAmount: Number(preAmount.value.replaceAll(',', '')) || 0 });
 }
 restoreMv();
 ['input', 'click', 'focusout'].forEach(t => $('.mv-panel').addEventListener(t, () => setTimeout(saveMv), true));

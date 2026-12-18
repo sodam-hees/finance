@@ -88,7 +88,7 @@ export const formHTML = `<section aria-labelledby="input-heading" class="input-p
 <div class="date-field"><input id="date" type="hidden"/><button aria-haspopup="dialog" id="date-open" type="button"><span id="date-label"></span><span aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h2m4 0h2m-8 3h2m4 0h2"/></svg></span></button></div><dialog aria-label="대출 실행일 선택" id="date-dialog"><div class="calendar-head"><button id="cal-prev" type="button" aria-label="이전">‹</button><button id="cal-year" type="button" aria-label="연도 선택"></button><button id="cal-month" type="button" aria-label="월 선택"></button><button id="cal-next" type="button" aria-label="다음">›</button></div><div class="calendar-content"><div id="cal-range" hidden><button id="cal-group-prev" type="button" aria-label="이전 연도 그룹">‹</button><span id="cal-range-text"></span><button id="cal-group-next" type="button" aria-label="다음 연도 그룹">›</button></div><div class="calendar-grid" id="cal-grid"></div><div id="cal-limits" hidden></div></div><div class="calendar-actions"><button id="cal-today" type="button">오늘</button><div id="cal-selected" aria-live="polite"></div><button id="cal-confirm" type="button">선택 완료</button></div></dialog>
 </section>
 <section class="input-card fee-card">
-<div class="field-heading"><label for="fee">중도상환수수료율</label><div class="quick-buttons">
+<div class="field-heading"><label for="fee">중도상환 수수료</label><div class="quick-buttons">
 <button data-quick-field="fee" data-quick-value="0.1" type="button">+0.1</button>
 <button data-quick-field="fee" data-quick-value="0.05" type="button">+0.05</button>
 <button data-quick-field="fee" data-quick-value="0.01" type="button">+0.01</button>

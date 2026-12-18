@@ -43,6 +43,7 @@
 .mode-seg button { height: 34px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface); font-size: 13.5px; font-weight: 700; color: var(--ink-2) }
 .mode-seg.two { grid-template-columns: repeat(2, 1fr) }
 .method-card .lbl { font-size: 14px; font-weight: 700; color: var(--ink-2) }
+#method-note { margin-top: 8px }
 .field-note.warn-note { color: var(--warn); font-weight: 700 }
 .settle-row td { font-weight: 700; background: var(--surface-2) }
 .settle-row small { display: block; font-size: 11px; font-weight: 600; color: var(--ink-3) }
@@ -123,9 +124,9 @@
             <div class="pre-grid">
               <div><span class="mini">갚는 달</span><input id="pre-month" type="hidden"></div>
               <div><span class="mini">금액</span><div class="amount-field"><input id="pre-amount" inputmode="numeric" autocomplete="off" value="0"><span>원</span></div></div>
-              <div><span class="mini">이주비 중도상환수수료율</span><div class="stepper"><div><input id="pre-fee" inputmode="decimal" value="0.00"><span>%</span></div></div></div>
+              <div><span class="mini">이주비 중도상환 수수료</span><div class="stepper"><div><input id="pre-fee" inputmode="decimal" value="0.00"><span>%</span></div></div></div>
             </div>
-            <p class="field-note" id="pre-note">이주 기간 중간에 이주비 일부를 갚을 때만 넣어요. 수수료는 이주비 받은 날부터 3년간 매일 줄어든다고 봐요</p>
+            <p class="field-note" id="pre-note">이주 기간 중간에 이주비 일부를 갚을 때만 작성해주세요. (수수료는 이주비 받은 날부터 3년간 매일 줄어든다고 설정해요.)</p>
           </section>
         </div>
       </form>
