@@ -41,6 +41,12 @@
 @media (max-width: 600px) { .pre-grid { grid-template-columns: minmax(0, 1fr) } }
 .mode-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 6px }
 .mode-seg button { height: 34px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface); font-size: 13.5px; font-weight: 700; color: var(--ink-2) }
+.mode-seg.two { grid-template-columns: repeat(2, 1fr) }
+.method-card .lbl { font-size: 14px; font-weight: 700; color: var(--ink-2) }
+.field-note.warn-note { color: var(--warn); font-weight: 700 }
+.settle-row td { font-weight: 700; background: var(--surface-2) }
+.settle-row small { display: block; font-size: 11px; font-weight: 600; color: var(--ink-3) }
+#settle-note { margin-top: 8px }
 .mode-seg button[aria-pressed=true] { background: var(--theme); border-color: var(--theme); color: light-dark(#fff, #14161c) }
 .mv-panel .stepper span { white-space: nowrap; flex: none }
 .field-note { font-size: 12.5px; color: var(--ink-3); margin-top: 2px; line-height: 1.35 }
@@ -134,6 +140,7 @@
     <!-- 3. 분석 -->
     <section class="analysis" id="analysis-panel" aria-label="비교 결과">
       <div class="card empty" id="empty"><strong>대출 정보와 이주비 조건을 입력해 주세요</strong>지금 주담대와 이주비 조건을 넣고 계산하기를 누르면 유지와 갈아타기를 비교해 드려요.</div>
+      <div class="stale" id="stale" hidden><span>입력값이 바뀌었어요. 다시 계산해 주세요.</span><button type="button" id="recalc">다시 계산</button></div>
       <div class="analysis" id="results" hidden>
         <section class="card compare-card" aria-labelledby="chart-title">
           <div class="chart-top">
@@ -175,6 +182,7 @@
               <thead><tr><th scope="col">구분</th><th scope="col" class="keep">주담대 유지</th><th scope="col" class="sw">이주비 갈아타기</th><th scope="col" class="diff-h">차이<small>갈아타기 − 유지</small></th></tr></thead>
               <tbody id="summary-body"></tbody>
             </table>
+            <p class="field-note" id="settle-note"></p>
           </div>
         </details>
 
@@ -205,17 +213,18 @@
           <summary>계산 기준 및 유의사항</summary>
           <div class="fold-body">
             <ul>
-              <li>기존 주담대는 고정금리·원리금균등, 갈아타는 날까지 낸 회차를 빼고 남은 원금을 계산해요</li>
-              <li>유지: 원래 월 상환액을 그대로 냄. 비용 = 이주 기간 동안 낸 이자</li>
-              <li>갈아타기: 이주비를 받으면 주담대는 전부 갚아야 해요(동시에 가질 수 없음). 비용 = 주담대 중도상환수수료 + 이주비 이자, 이주비 원금은 입주 때 한 번에</li>
+              <li>기존 주담대는 고정금리, 상환방식은 공통 대출 정보에서 고른 방식(원리금균등·원금균등)이에요. 갈아타는 날까지 낸 회차를 빼고 남은 원금을 계산해요</li>
+              <li>유지: 원래 상환 일정대로 그대로 냄. 비용 = 이주 기간 동안 낸 이자. 주담대 만기가 입주보다 먼저 오면 만기 뒤는 0원으로 보고, 비교는 이주 기간 전체로 해요</li>
+              <li>갈아타기: 이주비를 받는 날 남은 주담대를 전부 갚는다고 가정해요. 비용 = 주담대 중도상환수수료 + 이주비 이자, 이주비 원금은 입주 때 한 번에</li>
               <li>이주비가 남은 주담대보다 적으면 모자란 금액은 갈아타는 날 내 돈으로 갚는다고 봐요. 원금 상환이라 비용에는 넣지 않지만, 그 돈을 다른 데 쓸 수 없다는 점은 따로 생각해 주세요</li>
               <li>이주비가 남은 주담대보다 많으면 남는 금액은 받지 않는 걸로 계산해요</li>
               <li>중도상환수수료 = 남은 원금 전체 × 수수료율 × (3년 중 남은 날 ÷ 3년)</li>
-              <li>후불 이자는 단리로 쌓여 마지막 달에 한 번에 낸다고 봐요. 누적 비용 그래프는 이자가 생긴 달 기준</li>
+              <li>후불 이자는 단리로 쌓여 입주 때 한 번에 낸다고 봐요. 누적 비용 그래프는 이자가 생긴 달 기준</li>
+              <li>입주 시 정산금액 = 이주비 남은 원금 + 아직 안 낸 후불 이자. 갚거나 대환할 대상 금액이고, 실제 자기자금 부담액은 입주 시 대환대출 조건에 따라 달라집니다</li>
               <li>갈아타는 날부터 한 달 간격으로 계산해요. 실제 납입일과 며칠 차이가 날 수 있어요</li>
               <li>이주비 중간 상환: 그달 이자를 낸 뒤 원금 일부와 수수료를 내요. 이후 이자는 줄어든 금액으로 계산하고, 갚은 원금은 비용이 아니에요</li>
               <li>원금을 갚는 돈은 비용이 아니에요. 대신 매달 내는 돈과 남은 원금 탭에서 현금 흐름 차이를 확인하세요</li>
-              <li>2026년 12월 기준 규정상 이주비와 주담대는 동시에 가질 수 없어요. 규정은 바뀔 수 있으니 조합·은행에 꼭 확인하세요</li>
+              <li>이 계산기는 이주비 대출을 받을 때 기존 주택담보대출을 전액 상환하는 조건을 가정해요. 실제 대출 가능 여부와 상환 조건은 조합과 금융기관에 확인해 주세요</li>
               <li>이주비 기간 = 이주비 받는 날 ~ 입주(공사 종료). 이주 종료일이나 공사 기간(예: 44개월)과는 따로 봐요. 공사가 늦어지면 입주 예정을 뒤로 바꿔 비교해 보세요</li>
               <li>이주비는 보통 입주(리모델링 준공) 때 갚거나 잔금대출로 바꿔요. 그 이후는 이 계산에 넣지 않았어요</li>
               <li>리모델링 조합의 이주비 조건(한도, 금리, 이자 지원)은 단지마다 달라요</li>
