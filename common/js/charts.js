@@ -61,7 +61,7 @@ export function createChart(host, o) {
       if (xx - x(0) < (small ? 74 : 84) || x(n - 1) - xx < (small ? 74 : 84)) continue;
       s += `<text x="${xx}" y="${h - 6}" text-anchor="middle">${yr}년</text>`;
     }
-    s += `<text x="${x(n - 1)}" y="${h - 6}" text-anchor="end">${dots(o.dates[n - 1])}</text>`;
+    if (n > 1) s += `<text x="${x(n - 1)}" y="${h - 6}" text-anchor="end">${dots(o.dates[n - 1])}</text>`;
 
     const pts = (vals, from = 0, to = n - 1) => { let p = ''; for (let i = from; i <= to; i++) p += `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(vals[i]).toFixed(1)}`; return p; };
     const back = vals => { let p = ''; for (let i = n - 1; i >= 0; i--) p += `L${x(i).toFixed(1)},${y(vals ? vals[i] : 0).toFixed(1)}`; return p; };

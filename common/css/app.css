@@ -505,3 +505,44 @@ table.details tr:last-child td { border-bottom: 0 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important }
 }
+
+/* ===== 9. 주담대 vs 이주비 (v1.7): 입력 그룹 2개, 이자 방식 선택, 방식별 비교표 ===== */
+.reloc-page .group-title { grid-column: 1 / -1; font-size: 14px; font-weight: 800; color: var(--panel-ink); margin: 6px 2px -2px; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap }
+.reloc-page .group-title.first { margin-top: 0 }
+.reloc-page .group-title small { font-size: 12.5px; font-weight: 600; color: var(--ink-3) }
+.reloc-page .mode-card { grid-column: span 2 }
+.reloc-page .lbl { font-size: 14px; font-weight: 700; color: var(--ink-2) }
+.reloc-page .mode-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px }
+.seg.mini { padding: 3px }
+.seg.mini button { height: 32px; padding: 0 12px; font-size: 14px }
+.seg.mini button[aria-pressed=true] { background: var(--theme); color: light-dark(#fff, #14161c) }
+#r-compound.off { visibility: hidden }
+.reloc-page .input-card.is-off { opacity: .45 }
+.quick-buttons.two { grid-template-columns: repeat(2, 52px) }
+.date-btn {
+  width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  min-height: 36px; padding: 0; border: 0; background: transparent; font-size: 18px; font-weight: 700; text-align: left;
+}
+.date-btn svg { width: 22px; height: 22px; fill: none; stroke: var(--ink-3); stroke-width: 1.7; stroke-linecap: round }
+.reloc-page .form-action { align-self: stretch }
+.reloc-page .stepper span { white-space: nowrap }
+.reloc-page table.cmp th .sub { padding-left: 12px; font-size: 13.5px; color: var(--ink-3) }
+.summary-notes { margin: 12px 0 0; padding-left: 18px; display: grid; gap: 4px; color: var(--ink-2); font-size: 15px }
+.summary-notes b { color: var(--ink) }
+.summary-notes b.c-pr { color: var(--principal) }
+table.cmp.modes thead th { color: var(--ink-2); font-weight: 700 }
+table.cmp.modes tr.current th, table.cmp.modes tr.current td { color: var(--theme) }
+table.cmp.modes tr.current th { font-weight: 800 }
+table.cmp.modes th em { font-style: normal; font-size: 12px; font-weight: 800; margin-left: 6px; padding: 2px 8px; border-radius: 999px; background: var(--theme-soft); color: var(--theme) }
+.reloc-page table.details td:nth-child(5) { font-weight: 400 }
+.reloc-page table.details td:nth-child(6) { font-weight: 800 }
+.reloc-page #detail-note { margin-top: 10px }
+@media (max-width: 1100px) { .reloc-page .mode-card { grid-column: 1 / -1 } }
+@media (max-width: 600px) {
+  .reloc-page .input-scroll { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .reloc-page .input-scroll > .input-card { grid-column: 1 / -1 }
+  .reloc-page .input-scroll > .input-card.half { grid-column: span 1 }
+  .reloc-page .amount-field input, .reloc-page .stepper input { font-size: 22px }
+  .seg.mini button { padding: 0 10px }
+  .reloc-page th .long { display: none }
+}

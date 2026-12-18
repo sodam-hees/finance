@@ -29,7 +29,7 @@ if (host) {
   };
   const services = [
     { id: 'loan', tag: '상환 방식 비교', title: '원리금균등 vs 원금균등', desc: '월 상환액이 어떻게 달라지고, 총 이자는 얼마나 차이 나는지 그래프로 비교해요.', href: 'loan/index.html', theme: 'purple' },
-    { id: 'relocation', tag: '대출 상품 비교', title: '주담대 vs 이주비', desc: '대출 조건과 이주 기간에 따라 어떤 쪽이 금융 비용이 적은지 알려드려요.', theme: 'orange' },
+    { id: 'relocation', tag: '이주비 갈아타기', title: '주담대 vs 이주비', desc: '지금 주담대를 유지할지, 이주비로 갈아탈지 이주 기간 동안 드는 비용으로 비교해요.', href: 'relocation/index.html', theme: 'orange' },
     { id: 'early', tag: '중도상환', title: '중도상환 계산기', desc: '중간에 갚았을 때 수수료와 줄어드는 이자를 경우별로 정리해 드려요.', theme: 'green' }
   ];
   host.innerHTML = services.map(({ id, tag, title, desc, href, theme }) => {

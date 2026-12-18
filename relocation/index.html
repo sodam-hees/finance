@@ -4,28 +4,143 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>주담대 vs 이주비 비교 계산기 | 소담히스</title>
-<meta name="claude:search" content="소담히스 금융 통합 계산기의 주담대 vs 이주비 비교 계산기 페이지. 공통 대출 정보 입력은 공유되며 세부 계산 기능은 준비 중이다.">
+<meta name="claude:search" content="리모델링·재건축·재개발 이주 때 기존 주택담보대출을 그대로 유지할지, 이주비 대출로 갈아탈지 비교하는 계산기. 중도상환수수료, 이주 기간, 이주비 금리와 이자 방식(매월·후불·무이자), 매달 추가 상환을 넣으면 이주 기간 동안의 총 비용과 손익분기 금리를 보여준다. 누적 비용·매달 내는 돈·갚아야 할 돈 그래프와 개월별 비교표, 상세 일정 포함.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="../common/css/app.css">
 </head>
-<body class="theme-orange">
+<body class="loan-page reloc-page theme-orange">
+<!-- ===== 1. 상단 ===== -->
 <header class="hero">
   <div class="hero-inner">
-    <div><h1>주담대 vs 이주비 비교 계산기</h1><p>주택담보대출과 이주비 대출의 금융 비용을 비교하세요.</p></div>
+    <div>
+      <h1>주담대 vs 이주비 비교</h1>
+      <p>지금 갚고 있는 주담대를 유지할지, 이주비로 갈아탈지 이주 기간 동안 드는 비용으로 비교해요.</p>
+    </div>
     <a class="home-link" href="../index.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7M5 9v12h14V9M10 21v-7h4v7"/></svg>메인으로</a>
   </div>
 </header>
+
 <main class="page">
-  <div class="workspace">
+  <div class="workspace" data-view="input">
+    <!-- ===== 2. 입력: 공통 대출 정보(=지금 갚고 있는 주담대) + 이주비 정보(relocation.js가 추가) ===== -->
     <div class="form-host" id="common-form-host"></div>
-    <section class="card planned">
-      <span class="tag">준비 중</span>
-      <h2>이주비 비교 분석</h2>
-      <p>공통 대출 정보는 이미 공유되고 있어요. 세부 계산 기능은 곧 제공할 예정이에요.</p>
-      <ul><li>대출 조건별 총 금융 비용</li><li>이주 기간에 따른 유불리</li><li>어느 쪽이 유리한지 한 줄 결론</li></ul>
+
+    <!-- ===== 3. 분석 ===== -->
+    <section class="analysis" id="analysis-panel" aria-label="이주비 비교 분석">
+      <div class="card empty" id="empty"><strong>대출 정보를 입력해 주세요</strong>지금 갚고 있는 주담대와 이주비 조건을 넣고 계산하기를 누르면 바로 비교해 드려요.</div>
+
+      <div class="stale" id="stale" hidden><span>입력값이 바뀌었어요. 다시 계산해 주세요.</span><button type="button" id="recalc">다시 계산</button></div>
+
+      <div class="analysis" id="results" hidden>
+        <!-- 3-1. 그래프(왼쪽) + 개월별 비교표(오른쪽) + 슬라이더(아래 전체 폭) -->
+        <section class="card compare-card" aria-labelledby="chart-title">
+          <div class="chart-top">
+            <h3 id="chart-title">그래프로 비교</h3>
+            <div class="seg fold-hide" role="group" aria-label="그래프 종류" id="chart-tabs">
+              <button type="button" data-chart="cost" aria-pressed="true">누적 비용</button>
+              <button type="button" data-chart="pay" aria-pressed="false">매달 내는 돈</button>
+              <button type="button" data-chart="owed" aria-pressed="false">갚아야 할 돈</button>
+            </div>
+            <button type="button" class="head-toggle fold-toggle" aria-expanded="true" aria-label="그래프로 비교 접기·펼치기"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg></button>
+          </div>
+          <p class="finding fold-hide" id="chart-finding"></p>
+          <div class="compare-grid fold-hide">
+            <div class="compare-chart">
+              <div class="legend" id="chart-legend"></div>
+              <div class="chart-wrap" id="chart-area"></div>
+            </div>
+            <div class="compare-table">
+              <div class="period-head">
+                <span id="selected-date"></span>
+                <output for="repayment-slider" id="selected-period"></output>
+              </div>
+              <table class="cmp">
+                <thead><tr><th scope="col">구분</th><th scope="col" class="eq">주담대 유지</th><th scope="col" class="pr"><span class="long">이주비로 </span>갈아타기</th><th scope="col" class="diff-h">차이<small>갈아타기 − 유지</small></th></tr></thead>
+                <tbody id="hover-body"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="period-slider fold-hide">
+            <label for="repayment-slider">경과 기간</label>
+            <div class="slider-track">
+              <input id="repayment-slider" type="range" min="0" max="36" step="1" value="36">
+              <div class="slider-ends"><span id="slider-first"></span><span id="slider-last"></span></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3-2. 전체 요약 -->
+        <details class="card fold" open id="summary-section">
+          <summary><span>이주 기간 전체 요약<small id="summary-principal"></small></span></summary>
+          <div class="fold-body">
+            <table class="cmp">
+              <thead><tr><th scope="col">구분</th><th scope="col" class="eq">주담대 유지</th><th scope="col" class="pr"><span class="long">이주비로 </span>갈아타기</th><th scope="col" class="diff-h">차이<small>갈아타기 − 유지</small></th></tr></thead>
+              <tbody id="summary-body"></tbody>
+            </table>
+            <ul class="summary-notes" id="summary-notes"></ul>
+          </div>
+        </details>
+
+        <!-- 3-3. 이자 방식별 비교 (지금 입력한 추가 상환 그대로) -->
+        <details class="card fold" open id="mode-section">
+          <summary><span>이자 방식별 비교<small>이주비로 갈아탈 때</small></span></summary>
+          <div class="fold-body">
+            <table class="cmp modes">
+              <thead><tr><th scope="col">이자 방식</th><th scope="col">첫 달 내는 돈</th><th scope="col">이주 기간 비용</th><th scope="col">끝날 때 갚을 돈</th></tr></thead>
+              <tbody id="mode-body"></tbody>
+            </table>
+            <p class="cmp-note">비용 = 중도상환수수료 + 이자. 갚을 돈 = 남은 원금 + 아직 안 낸 이자.</p>
+          </div>
+        </details>
+
+        <!-- 3-4. 상세 일정 -->
+        <details class="card fold detail-section" id="detail-section">
+          <summary>개월별 상세 일정</summary>
+          <div class="fold-body">
+            <div class="detail-tools">
+              <div class="seg method-tabs" role="group" aria-label="비교 대상" data-group="detail">
+                <button type="button" aria-pressed="true" data-method="equal">주담대 유지</button>
+                <button type="button" aria-pressed="false" data-method="principal">이주비로 갈아타기</button>
+              </div>
+            </div>
+            <div class="detail-wrap" tabindex="0" aria-label="상세 일정 표, 좌우 스크롤 가능">
+              <table class="details">
+                <thead><tr><th>개월</th><th>시기</th><th>원금 상환</th><th>이자</th><th>수수료</th><th>내는 돈</th><th>남은 원금</th></tr></thead>
+                <tbody id="detail-body"></tbody>
+              </table>
+            </div>
+            <p class="cmp-note" id="detail-note"></p>
+            <div class="pagination">
+              <button type="button" id="prev" aria-label="이전 페이지">‹</button>
+              <span id="page-no"></span>
+              <button type="button" id="next" aria-label="다음 페이지">›</button>
+            </div>
+          </div>
+        </details>
+
+        <!-- 3-5. 유의사항 -->
+        <details class="card fold notice muted">
+          <summary>계산 기준 및 유의사항</summary>
+          <div class="fold-body">
+            <ul>
+              <li>기존 주담대는 고정금리·원리금균등 상환 기준</li>
+              <li>월 단위 계산. 갈아타는 날까지 납부일이 지난 회차는 모두 갚은 것으로 봄</li>
+              <li>비용은 중도상환수수료와 이자만 포함 (원금은 비용이 아님)</li>
+              <li>중도상환수수료 = 갚는 원금 × 수수료율 × 3년 중 남은 일수 ÷ 1,095일. 주담대는 대출 실행일, 이주비는 갈아타는 날부터. 은행별 면제 한도는 반영하지 않음</li>
+              <li>이주비는 주담대 남은 원금만큼 빌리는 것으로 계산. 추가로 빌리는 금액과 한도(LTV 등)는 반영하지 않음</li>
+              <li>추가 상환은 매달 말 이주비 원금을 갚는 것으로 계산 (주담대 유지 쪽은 추가 상환 없음)</li>
+              <li>후불: 이자를 매달 내지 않고 쌓았다가 이주 기간이 끝날 때 원금과 함께 갚음. 단리는 원금에만, 복리는 쌓인 이자에도 이자가 붙음</li>
+              <li>무이자: 조합(사업 주체)이 이자를 대신 내지만 사업비로 처리되어 나중에 분담금에 반영될 수 있음</li>
+              <li>이주 기간 이후의 비용, 인지세·근저당 설정·말소 비용 등은 포함하지 않음</li>
+              <li>리모델링·재건축·재개발 사업지마다 이주비 조건이 다르고, 이주비를 받으려면 기존 주담대를 먼저 갚아야 하는 곳도 있음. 조합과 은행에 꼭 확인</li>
+              <li>원 단위 반올림으로 합계 차이 발생 가능. 실제 약정과 다를 수 있음</li>
+            </ul>
+          </div>
+        </details>
+      </div>
     </section>
   </div>
 </main>
-<script src="../common/js/common.js" type="module"></script>
+<script src="js/relocation.js" type="module"></script>
 </body>
 </html>
