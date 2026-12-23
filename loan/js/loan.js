@@ -132,7 +132,7 @@ function drawCharts() {
     }));
   } else if (chartTab === 'interest') {
     const at = Math.min(n, 120) - 1;
-    finding = `만기까지 쌓이는 이자 차이는 <b class="c-diff">${short(ins.interestSaved)}</b>${n > 120 ? `, 10년 시점에도 이미 <b class="c-diff">${short(A.cumInterest[at] - B.cumInterest[at])}</b> 차이가 나요.` : '예요.'} 보라색 부분이 원금균등으로 아끼는 이자예요.`;
+    finding = `만기까지 쌓이는 이자 차이는 <b class="c-diff">${short(ins.interestSaved)}</b>${n > 120 ? `, 10년 시점에도 이미 <b class="c-diff">${short(A.cumInterest[at] - B.cumInterest[at])}</b> 차이가 나요.` : '이에요.'} 보라색 부분이 원금균등으로 아끼는 이자예요.`;
     legend += '<span class="k-diff"><i class="box"></i><em>아끼는 이자</em></span>';
     charts.push(createChart(host(), {
       n, dates, onSelect,
@@ -146,7 +146,7 @@ function drawCharts() {
     for (let i = 0; i < n; i++) if (A.balance[i] - B.balance[i] > A.balance[gi] - B.balance[gi]) gi = i;
     const g = A.balance[gi] - B.balance[gi];
     finding = g < 0.5 ? '두 방식의 대출 잔액이 같아요.'
-      : `원금균등은 원금을 더 빨리 줄여요. 잔액 차이는 <b>${gi + 1}회차(${monthText(dates[gi])})</b>에 <b class="c-diff">${short(g)}</b>로 가장 커요.`;
+      : `원금균등은 원금을 더 빨리 줄여요. 잔액 차이는 <b>${gi + 1}회차(${monthText(dates[gi])})</b>에 <b class="c-diff">${short(g)}</b>으로 가장 커요.`;
     if (g >= 0.5) legend += '<span class="k-diff"><i class="box"></i><em>잔액 차이</em></span>';
     charts.push(createChart(host(), {
       n, dates, onSelect,

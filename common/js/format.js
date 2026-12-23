@@ -1,5 +1,5 @@
 /* ===== 공통 표시 형식 (모든 계산기에서 재사용) ===== */
-export const money = v => Math.round(v).toLocaleString('ko-KR');
+export const money = v => { const r = Math.round(v) || 0; return (r < 0 ? '−' : '') + Math.abs(r).toLocaleString('ko-KR'); };
 export const won = v => `${money(v)}원`;
 export const ym = d => d.slice(0, 7);
 export const dots = d => ym(d).replace('-', '.');
