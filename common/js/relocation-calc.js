@@ -42,7 +42,7 @@ export function compareRelocation(loan, mv) {
   // 이주비를 받는 날 주담대를 전부 갚는 조건을 가정함.
   // 이주비 U가 남은 원금 B보다 적으면 모자란 cash는 갈아타는 날 내 돈으로 갚는다고 본다(원금이라 비용 아님).
   // 이주비가 더 많으면 남는 금액은 안 받는 걸로 본다.
-  const U = Math.min(B, mv.amount > 0 ? mv.amount : B), cash = B - U, R = 0;
+  const amt = mv.amount > 0 ? mv.amount : B, U = B - amt < 1 ? B : amt, cash = B - U, R = 0;
   const r1 = loan.rate / 1200, r2 = mv.mode === 'free' ? 0 : mv.rate / 1200;
   const rPay = 0;
   const { fee, days } = prepayFee(B, mv.feeRate, loan.date, mv.switchDate);

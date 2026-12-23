@@ -51,7 +51,7 @@ function amountNote() {
   const B = balanceAt({ ...c, method }, d).balance;
   $('#mv-amount-note').textContent = B <= 0.5 ? '이 날짜엔 주담대를 이미 다 갚았어요'
     : !a ? `갈아탈 때 남은 주담대 ${short(B)}`
-    : a >= B ? `남은 주담대 ${short(B)}을 다 갚아요.${a - B >= 1e4 ? ` 남는 ${short(a - B)}은 안 받는 걸로 계산해요` : ''}`
+    : a > B - 1 ? `남은 주담대 ${short(B)}을 다 갚아요.${a - B >= 1e4 ? ` 남는 ${short(a - B)}은 안 받는 걸로 계산해요` : ''}`
     : `이주비가 남은 주담대 ${short(B)}보다 ${short(B - a)} 적어요. 주담대를 다 갚는 조건이라 모자란 금액은 내 돈으로 갚는다고 계산해요`;
 }
 mvAmount.oninput = () => { mvAmount.value = money(Number(mvAmount.value.replace(/\D/g, '').slice(0, 12)) || 0); amountNote(); };
@@ -168,7 +168,7 @@ function render() {
     [`입주 시 정산금액 (원금${r.settle.interest ? ' + 후불 이자' : ''})`, null, r.settle.total, 0, 1]
   ];
   $('#summary-body').innerHTML = rows.map(([k, a, b, strong, neutral]) => `<tr class="${strong ? 'strong' : ''}"><th scope="row">${k}</th><td>${cell(a)}</td><td>${cell(b)}</td>${gap(a, b, neutral)}</tr>`).join('')
-    + `<tr class="be-row"><th scope="row">손익분기 금리</th><td colspan="3">${beText(r)}</td></tr>`;
+    + `<tr class="be-row"><th scope="row">손익분기 금리${mode === 'free' ? ' (참고)' : ''}</th><td colspan="3">${beText(r)}</td></tr>`;
   $('#settle-note').textContent = `입주 시 정산금액은 이주비를 갚거나 대환할 대상 금액이에요${r.settle.interest ? `(원금 ${won(r.settle.principal)} + 후불 이자 ${won(r.settle.interest)})` : ''}. 실제 자기자금 부담액은 입주 시 대환대출 조건에 따라 달라집니다.`;
   const sl = $('#repayment-slider'); sl.max = P;
   $('#slider-first').textContent = `갈아타는 날 (${dots(K[0].date)})`;
@@ -232,7 +232,7 @@ function draw() {
     const oneAt = i => once.filter(o => o.i === i);
     // 원금균등은 매달 줄어듦: 마지막으로 낸 달(만기가 먼저면 만기 달)까지
     const kLast = K[r.keepPaidOff || P].total;
-    finding = `매달 내는 돈은 유지하면 ${loan.method === 'principal' ? `<b class="c-keep">${short(K[1].total)}에서 ${short(kLast)}</b>으로 줄고(원금균등, 원금 포함)` : `<b class="c-keep">${short(K[1].total)}</b>(원리금균등, 원금 포함)`}${r.keepPaidOff ? `, 주담대는 ${r.keepPaidOff}개월째 다 갚아요` : ''}, 갈아타면 <b class="c-sw">${short(sp[1])}</b>${mode === 'monthly' ? '(이자만)' : ''}${r.pre && mode === 'monthly' && r.pre.k < P ? `, ${dots(S[r.pre.k].date)} 중간 상환 뒤엔 <b class="c-sw">${short(sp[r.pre.k + 1])}</b>` : ''}이에요. ${once.length ? `한 번에 내는 돈은 ${once.map(o => `<b>${o.text}</b>(${o.what})`).join(', ')}이에요.` : ''}`;
+    finding = `매달 내는 돈은 유지하면 ${loan.method === 'principal' ? `<b class="c-keep">${short(K[1].total)}에서 ${short(kLast)}</b>으로 줄고(원금균등, 원금 포함)` : `<b class="c-keep">${short(K[1].total)}</b>(원리금균등, 원금 포함)`}${r.keepPaidOff ? `, 주담대는 ${r.keepPaidOff}개월째 다 갚아요` : ''}, 갈아타면 <b class="c-sw">${short(sp[1])}</b>${mode === 'monthly' && sp[1] >= 0.5 ? '(이자만)' : ''}${r.pre && mode === 'monthly' && r.pre.k < P ? `, ${dots(S[r.pre.k].date)} 중간 상환 뒤엔 <b class="c-sw">${short(sp[r.pre.k + 1])}</b>` : ''}이에요. ${once.length ? `한 번에 내는 돈은 ${once.map(o => `<b>${o.text}</b>(${o.what})`).join(', ')}이에요.` : ''}`;
     o = { layers: [{ type: 'line', values: kp, cls: 'l-keep' }, { type: 'line', values: sp, cls: 'l-sw' }],
       dots: [{ values: kp, cls: 'dot-keep' }, { values: sp, cls: 'dot-sw' }],
       tip: i => head(i) + tipRow('keep', '유지', i ? kp[i] : 0) + tipRow('switch', '갈아타기 매달', i ? sp[i] : 0) + oneAt(i).map(o => `<div><span>+ ${o.what}</span><span>${o.amt}</span></div>`).join('') };
@@ -347,6 +347,10 @@ syncMethod();
 
 /* ===== 입력이 결과와 달라지면 '다시 계산' 띠 (상환방식 비교와 같은 방식) ===== */
 document.addEventListener('loan-input-changed', () => setTimeout(checkStale));
+// 입력을 고치면 지난 확인 문구는 지움 (계산하기를 누르면 다시 확인)
+const clearErr = () => { $('#mv-error').hidden = true; };
+document.addEventListener('loan-input-changed', clearErr);
+['input', 'click'].forEach(t => $('.mv-panel').addEventListener(t, e => { if (t === 'input' || e.target.closest('button[data-mv-amt], #mv-mode button, .quick-buttons button')) clearErr(); }, true));
 ['input', 'click', 'focusout'].forEach(t => $('.mv-panel').addEventListener(t, () => setTimeout(checkStale), true));
 $('#recalc').onclick = () => run();
 

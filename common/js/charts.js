@@ -9,7 +9,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 
 /** 0부터 시작하는 보기 좋은 축 최대값과 간격 */
 export function niceScale(max) {
-  if (!(max > 0)) return { max: 1, step: 0.25 };
+  if (!(max > 0)) return { max: 1, step: 1, flat: true };
   // 데이터 최대값 바로 위에서 끝나도록: 눈금 4~7개 중 여백이 가장 작은 보기 좋은 간격 선택
   const target = max * 1.01, pow = 10 ** Math.floor(Math.log10(max));
   let best = null;
@@ -51,7 +51,7 @@ export function createChart(host, o) {
     geo = { x, y, left, right, w, top, bottom, n };
 
     let s = `<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg" role="presentation">`;
-    for (let v = lo; v <= max + 1e-6; v += step) {
+    for (let v = lo; v <= (sc.flat ? lo : max + 1e-6); v += step) {
       const yy = y(v).toFixed(1);
       s += `<line class="${v === lo ? 'base' : 'grid'}" x1="${left}" x2="${w - right}" y1="${yy}" y2="${yy}"/>`;
       s += `<text x="${left - 8}" y="${+yy + 4}" text-anchor="end">${axis(v)}</text>`;

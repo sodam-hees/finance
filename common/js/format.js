@@ -15,7 +15,7 @@ export const today = () => {
 };
 /** 큰 금액을 읽기 쉽게: 35,108,519 → "3,511만원", 300,000,000 → "3억원", 1,432,246 → "143만원" */
 export function short(v, unit = '원') {
-  const sign = v < 0 ? '-' : '', a = Math.abs(v);
+  const a = Math.abs(v), sign = v < 0 && Math.round(a) >= 1 ? '−' : '';
   if (a < 1e4) return sign + money(a) + unit;
   const man = Math.round(a / 1e4);
   if (man < 1e4) return `${sign}${man.toLocaleString('ko-KR')}만${unit}`;
