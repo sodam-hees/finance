@@ -5,6 +5,7 @@ const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAl
 const amount = $('#amount'), years = $('#years'), rate = $('#rate'), date = $('#date'), fee = $('#fee');
 const usesFee = () => document.body.classList.contains('uses-fee');
 import { money, won, dateText, today } from './format.js';
+import { markInvalid, unmark } from './invalid.js';
 function korean(v) {
   if (!v)
     return '0원';
@@ -22,10 +23,21 @@ function read() {
 function valid(c) {
   return Number.isSafeInteger(c.amount) && c.amount > 0 && c.amount <= 999999999999 && Number.isInteger(c.years) && c.years >= 1 && c.years <= 100 && Number.isFinite(c.rate) && c.rate >= 0 && c.rate <= 100 && allowedDate(c.date);
 }
+// 칸별 확인: 고칠 칸 이름과 요소
+const FIELDS = [
+  ['대출 금액', c => Number.isSafeInteger(c.amount) && c.amount > 0 && c.amount <= 999999999999, () => amount],
+  ['대출 기간(1~100년)', c => Number.isInteger(c.years) && c.years >= 1 && c.years <= 100, () => years],
+  ['연 금리(0~100%)', c => Number.isFinite(c.rate) && c.rate >= 0 && c.rate <= 100, () => rate],
+  ['대출 실행일', c => allowedDate(c.date), () => $('#date-open')]
+];
+function badFields(c = read()) { return FIELDS.filter(([, ok]) => !ok(c)).map(([name, , el]) => ({ name, el: el() })); }
+function markCommon(scroll) { const b = badFields(); markInvalid(b.map(x => x.el), { scope: $('#loan-form'), scroll }); return b.map(x => x.name); }
 function update() {
   const c = read();
+  // 고친 칸은 바로 표시 지움
+  for (const [, ok, el] of FIELDS) if (ok(c)) { const card = el().closest('.input-card'); if (card?.classList.contains('is-invalid')) unmark(card); }
   $('#date-label').textContent = validDate(c.date) ? dateText(c.date) : '날짜 선택';
-  $('#calculate').disabled = !valid(c);
+  $('#calculate').disabled = false; // 누르면 고칠 칸을 표시
   save();
   document.dispatchEvent(new Event("loan-input-changed"));
   $('#input-summary').textContent = `${won(c.amount || 0)} · ${c.years || 0}년 · 연 ${Number(c.rate || 0).toFixed(2)}%${usesFee() ? ` · 중도상환수수료 ${Number(c.fee).toFixed(2)}%` : ''}`;
@@ -77,7 +89,7 @@ const KEY='sodam-hees-loan-v1';
 function save(){try{sessionStorage.setItem(KEY,JSON.stringify({amount:amount.value,years:years.value,rate:rate.value,date:date.value,fee:fee.value}));}catch{}}
 export function defaults(){amount.value='0';years.value='0';rate.value='0.00';fee.value='0.00';date.value=today();}
 export function load(){defaults();try{const v=JSON.parse(sessionStorage.getItem(KEY));if(v){for(const [el,key] of [[amount,'amount'],[years,'years'],[rate,'rate'],[date,'date'],[fee,'fee']])if(typeof v[key]==='string')el.value=v[key];}}catch{} if(!allowedDate(date.value))date.value=today();update();}
-export function resetInputs(){defaults();update();}
+export function resetInputs(){defaults();update();markInvalid([],{scope:$('#loan-form')});}
 window.addEventListener('pageshow',e=>{if(e.persisted){load();document.dispatchEvent(new Event('loan-restored'));}});
 const dlg=$('#date-dialog'), grid=$('#cal-grid');
 const bounds=()=>{const y=new Date().getFullYear();return [y-30,y+1]};
@@ -108,4 +120,4 @@ export function armReset(onConfirm) {
     timer = setTimeout(() => { delete b.dataset.armed; b.innerHTML = label; }, 3000);
   };
 }
-export {read,valid,update,today};
+export {read,valid,update,today,badFields,markCommon};

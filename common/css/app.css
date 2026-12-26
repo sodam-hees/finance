@@ -116,6 +116,9 @@ svg { display: block }
 .input-scroll { padding: 0 18px; display: grid; gap: 8px }
 .input-card { background: var(--surface); border: 1px solid var(--panel-line); border-radius: var(--r-md); padding: 8px 12px; transition: border-color .15s, background .15s }
 .input-card:focus-within { border-color: var(--theme); box-shadow: 0 0 0 3px color-mix(in srgb, var(--theme) 14%, transparent) }
+/* 고칠 칸: 빨간 테두리 + 연한 빨간 배경 (common/js/invalid.js) */
+.input-card.is-invalid, .input-card.is-invalid:focus-within { border-color: #dc2626; background: light-dark(#fef2f2, #3b1518); box-shadow: 0 0 0 3px color-mix(in srgb, #dc2626 18%, transparent) }
+.pre-grid > div.is-invalid { border-radius: 8px; background: light-dark(#fef2f2, #3b1518); box-shadow: 0 0 0 4px light-dark(#fef2f2, #3b1518), 0 0 0 6px #dc2626 }
 .input-card > label, .field-heading label { font-size: 14px; font-weight: 700; color: var(--ink-2) }
 .field-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap }
 .field-heading { flex-wrap: nowrap }

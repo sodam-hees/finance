@@ -1,5 +1,6 @@
 /* 주담대 vs 이주비 화면 (loan.js 패턴) */
-import { read, valid, load, resetInputs, armReset } from '../../common/js/inputs.js';
+import { read, valid, load, resetInputs, armReset, badFields } from '../../common/js/inputs.js';
+import { markInvalid, autoClear } from '../../common/js/invalid.js';
 import { money, won, short, ym, dots, monthText, dateText, today } from '../../common/js/format.js';
 import { createChart } from '../../common/js/charts.js';
 import { mountDatePicker } from '../../common/js/datepicker.js';
@@ -86,9 +87,12 @@ $('#mv-summary').onclick = () => openMv(true);
 armReset(() => { resetInputs(); res = null; $('#results').hidden = true; $('#stale').hidden = true; $('#empty').hidden = false; view('input'); });
 
 // 입력 확인: 빠진 것을 한 줄로 알려준다 (0·빈칸이면 계산하지 않음)
+// 확인 문구 이름 → 표시할 칸
+autoClear($('.mv-panel'));
+const PROBLEM_EL = { '이주비 금액': () => $('#mv-amount'), '갈아타는 날': () => $('#mv-date'), '입주 예정': () => $('#mv-end'), '이주비 금리': () => $('#mv-rate'), '중간 상환 달': () => $('#pre-month') };
 function problems(c, m) {
   const p = [];
-  if (!valid(c)) p.push('공통 대출 정보(금액, 기간, 금리, 실행일)');
+  if (!valid(c)) p.push(...badFields(c).map(x => x.name));
   if (!(m.amount > 0)) p.push('이주비 금액');
   if (!m.switchDate || (valid(c) && !(m.switchDate > c.date))) p.push('갈아타는 날(대출 실행일 이후)');
   if (!(m.months >= 1 && m.months <= 120)) p.push('입주 예정(갈아타는 달 이후, 10년 이내)');
@@ -109,7 +113,17 @@ function run(e, quiet) {
   // 갈아타는 날 이미 다 갚은 주담대는 비교하지 않음
   const paidOff = !p.length && balanceAt(c, m.switchDate).balance <= 0.5;
   err.hidden = !(p.length || paidOff) || quiet;
-  if (p.length || paidOff) { err.textContent = paidOff ? PAID_OFF : `다음 항목을 확인해 주세요: ${p.join(', ')}`; if (!quiet) { openMv(true); if (!valid(c) || paidOff) openCommon(true); } return; }
+  if (p.length || paidOff) {
+    err.textContent = paidOff ? PAID_OFF : `다음 항목을 확인해 주세요: ${p.join(', ')}`;
+    if (!quiet) {
+      openMv(true); if (!valid(c) || paidOff) openCommon(true);
+      // 고칠 칸 표시: 공통 대출 정보 → 이주비 조건 순서, 첫 칸으로 이동
+      const t = [...badFields(c).map(x => x.el), ...(paidOff ? [$('#date-open'), $('#mv-date')] : []), ...p.map(name => PROBLEM_EL[name.split('(')[0]]?.()).filter(Boolean)];
+      markInvalid(t, { scroll: true });
+    }
+    return;
+  }
+  markInvalid([]);
   m.feeRate = c.fee;
   loan = c; mv = m;
   res = compareRelocation(c, m);
@@ -303,7 +317,7 @@ $$('.fold-toggle').forEach(btn => btn.onclick = () => { const open = btn.closest
     $('#mv-rate').value = '0.00'; $('#pre-month').value = ''; ['#mv-date', '#mv-end', '#pre-month'].forEach(id => $(id).dispatchEvent(new Event('input'))); preAmount.value = '0'; preFeeEl.value = '0.00'; $('#mv-error').hidden = true;
     $$('#mv-mode button')[0].click();
     monthsNote(); amountNote();
-    res = null; $('#results').hidden = true; $('#stale').hidden = true; $('#empty').hidden = false; openMv(true);
+    res = null; $('#results').hidden = true; $('#stale').hidden = true; $('#empty').hidden = false; openMv(true); markInvalid([], { scope: $('.mv-panel') });
   };
 }
 

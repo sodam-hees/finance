@@ -2,6 +2,7 @@ import { createChart } from '../../common/js/charts.js';
 import { won, short, dots, span } from '../../common/js/format.js';
 import { getMv, setMv, mergeStart } from '../../common/js/mv-store.js';
 import { mountDatePicker } from '../../common/js/datepicker.js';
+import { markInvalid } from '../../common/js/invalid.js';
 import { SCENARIOS, compute, prepayCase, monthsBetween, addMonths, feeRatio } from '../../common/js/relocation-modes.js';
 
 const $ = s => document.querySelector(s);
@@ -85,6 +86,9 @@ function run() {
   // 빠진 입력·범위 밖 값은 계산하지 않고 안내
   const bad = [!(st.rate >= 0 && st.rate <= 100) && '이주비 금리(0~100%)', !(st.mortRate >= 0 && st.mortRate <= 100) && '입주 후 주담대 금리(0~100%)', !(Number.isInteger(st.mortYears) && st.mortYears >= 1 && st.mortYears <= 100) && '입주 후 주담대 기간(1~100년)'].filter(Boolean);
   const filled = o.months > 0 && st.amount > 0, ok = filled && !bad.length;
+  // 고칠 칸 표시 (입력할 때마다 다시 판단: 고치면 바로 사라짐). 금액을 넣기 전엔 표시 안 함
+  const BAD_EL = { '이주비 금리': '#f-rate', '입주 후 주담대 금리': '#f-mrate', '입주 후 주담대 기간': '#f-mrate' };
+  markInvalid(st.amount > 0 ? [...(o.months > 0 ? [] : [$('#f-end')]), ...bad.map(b => $(BAD_EL[b.split('(')[0]]))] : [], { scope: $('#mv-form') });
   $('#mv-empty').innerHTML = filled ? `<strong>입력값을 확인해 주세요</strong>다음 항목을 확인해 주세요: ${bad.join(', ')}` : EMPTY;
   document.querySelectorAll('.mode-page section.analysis > :not(#mv-empty):not(.cross-link)').forEach(el => el.hidden = !ok);
   $('#mv-empty').hidden = ok;

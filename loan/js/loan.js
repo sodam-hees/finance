@@ -4,7 +4,7 @@
    표시 형식: common/js/format.js · 그래프: common/js/charts.js
    ========================================================= */
 import { calculate, annualize, compareInsights } from '../../common/js/finance.js';
-import { read, valid, load, resetInputs, armReset } from '../../common/js/inputs.js';
+import { read, valid, load, resetInputs, armReset, markCommon } from '../../common/js/inputs.js';
 import { won, short, ym, dots, monthText } from '../../common/js/format.js';
 import { createChart } from '../../common/js/charts.js';
 
@@ -43,8 +43,9 @@ $('#loan-form').onsubmit = e => {
   e.preventDefault();
   const c = read();
   if (!valid(c)) {
+    view('input');
     const err = $('#error');
-    err.textContent = '금액, 기간(1~100년), 금리(0~100%), 실행일을 확인해주세요.';
+    err.textContent = `다음 항목을 확인해 주세요: ${markCommon(true).join(', ')}`;
     err.hidden = false;
     return;
   }
